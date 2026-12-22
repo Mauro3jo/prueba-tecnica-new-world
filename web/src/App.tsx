@@ -32,7 +32,7 @@ export default function App() {
     return () => { active = false; controllers.forEach(controller => controller.abort()); };
   }, [attempt]);
   return <main>
-    <p className="eyebrow">NEW WORLD · ETAPA 1</p>
+    <p className="eyebrow">NEW WORLD</p>
     <h1>Base técnica</h1>
     <p className="intro">Conexión entre la interfaz, la API y PostgreSQL.</p>
     <section aria-label="Estado de servicios" className="panel">
