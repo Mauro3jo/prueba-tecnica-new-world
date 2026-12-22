@@ -41,6 +41,7 @@ public static class SecuritySetup
         builder.Services.AddAuthorization(options =>
         {
             options.AddPolicy(Members, policy => policy.RequireAuthenticatedUser().RequireRole(Inspector, Supervisor));
+            options.AddPolicy(Inspector, policy => policy.RequireAuthenticatedUser().RequireRole(Inspector));
             options.AddPolicy(Supervisor, policy => policy.RequireRole(Supervisor));
         });
         builder.Services.AddAntiforgery(options =>
