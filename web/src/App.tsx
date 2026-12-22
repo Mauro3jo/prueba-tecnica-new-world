@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import SessionPanel from './SessionPanel';
 
 type Availability = 'checking' | 'available' | 'unavailable';
 const label = (value: Availability) => value === 'checking' ? 'Comprobando…' : value === 'available' ? 'Disponible' : 'No disponible';
 export default function App() {
   const [attempt, setAttempt] = useState(0);
+  const [sessionVisible, setSessionVisible] = useState(false);
   const [api, setApi] = useState<Availability>('checking');
   const [database, setDatabase] = useState<Availability>('checking');
   const loading = api === 'checking' || database === 'checking';
@@ -43,6 +45,7 @@ export default function App() {
       </dl>
       <button disabled={loading} onClick={() => setAttempt(value => value + 1)}>Volver a comprobar</button>
     </section>
-    <p className="scope">Preparación del entorno. La funcionalidad de inspecciones se incorporará en etapas posteriores.</p>
+    {sessionVisible ? <SessionPanel /> : <a href="#session" onClick={event => { event.preventDefault(); setSessionVisible(true); }}>Acceso de usuario</a>}
+    <p className="scope">Preparación del entorno. Los modelos y la sesión están preparados; el flujo de inspecciones se incorporará después.</p>
   </main>;
 }

@@ -12,3 +12,5 @@ dd { margin: 0; font-weight: 650; } .good { color: #246345; } .notice { color: #
 button { background: #245443; color: white; border: 0; border-radius: 7px; padding: 12px 18px; font: inherit; cursor: pointer; }
 button:disabled { opacity: .55; cursor: wait; } button:focus-visible { outline: 3px solid #88b69a; outline-offset: 3px; }
 .scope { font-size: .875rem; } @media (max-width: 500px) { main { margin-top: 40px; } .panel { padding: 20px; } }
+
+.session-panel form { display:grid; gap:16px; } .session-panel label { display:grid; gap:6px; } .session-panel input { width:100%; min-width:0; padding:10px; border:1px solid #abbeb2; border-radius:6px; font:inherit; }
