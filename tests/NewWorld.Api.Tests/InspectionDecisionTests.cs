@@ -75,6 +75,7 @@ public sealed class InspectionDecisionTests(PostgresFixture postgres)
             Assert.True((await users.CreateAsync(user, passwordB)).Succeeded); Assert.True((await users.AddToRoleAsync(user, SecuritySetup.Supervisor)).Succeeded);
         }
         await database.LoginAsync(a, true); await database.LoginAsync(b, true, emailB, passwordB);
+        var actorA = (await a.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/session/me")).GetProperty("id").GetGuid();
         var openedA = (await a.GetFromJsonAsync<InspectionDetail>($"/api/inspections/{created.Id}"))!;
         var openedB = (await b.GetFromJsonAsync<InspectionDetail>($"/api/inspections/{created.Id}"))!;
         Assert.Equal(1, openedA.Version); Assert.Equal(openedA.Version, openedB.Version);
@@ -95,8 +96,7 @@ public sealed class InspectionDecisionTests(PostgresFixture postgres)
             Assert.Equal(wonB ? InspectionState.Rejected : InspectionState.Approved, row.State);
             Assert.Equal(wonB ? EventKind.Rejected : EventKind.Approved, decision.Kind);
             Assert.Equal(wonB ? "Carrera sintética B" : "Carrera sintética A", decision.Note);
-            if (wonB) Assert.Equal(actorB, decision.ActorId);
-            else Assert.NotEqual(actorB, decision.ActorId);
+            Assert.Equal(wonB ? actorB : actorA, decision.ActorId);
         }
         finally { foreach (var response in responses) response.Dispose(); }
     }

@@ -81,6 +81,31 @@ public sealed class InspectionCreationTests(PostgresFixture postgres)
         using var forbidden = await supervisor.PostAsJsonAsync("/api/inspections", WorkflowDatabase.ValidCreate()); Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
         await using var fresh = database.NewContext(); Assert.Equal(0, await fresh.Inspections.CountAsync());
     }
+    [Theory]
+    [InlineData("unspecified", "UnknownApplicability")]
+    [InlineData("declared-not-required", "NotRequiredDeclared")]
+    public async Task Unknown_reference_or_unresolved_year_are_preserved_without_an_invalidity_conclusion(string profile, string digitStatus)
+    {
+        await using var database = await WorkflowDatabase.CreateAsync(postgres.ConnectionString);
+        await using var factory = database.Factory(); using var client = WorkflowDatabase.Client(factory); await database.LoginAsync(client);
+        const string basis = "Fundamento documental sintético para ejercicio de no exigencia.";
+        using var response = await client.PostAsJsonAsync("/api/inspections", new
+        {
+            vin = "  zzzaaaaa1aa000001  ", profile, nonApplicabilityBasis = profile == "declared-not-required" ? basis : null,
+            documentCountry = "  Procedencia documental ficticia  ", documentYear = 2020,
+            observations = "Referencia WMI fuera del catálogo limitado.", differences = "No se puede comparar año ni fabricante con esta referencia."
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = (await response.Content.ReadFromJsonAsync<InspectionMutation>())!;
+        var detail = (await client.GetFromJsonAsync<InspectionDetail>($"/api/inspections/{created.Id}"))!;
+        Assert.Equal("ZZZAAAAA1AA000001", detail.Vin); Assert.Equal("Pending", detail.State);
+        Assert.Equal("Procedencia documental ficticia", detail.DocumentCountry);
+        Assert.Null(detail.Report!.Manufacturer.Name); Assert.Null(detail.Report.ModelYear.Year);
+        Assert.Equal(digitStatus, detail.Report.CheckDigit.Status);
+        Assert.Contains(detail.Report.Findings, x => x.Code == "DOCUMENT_YEAR_NOT_COMPARED");
+        Assert.DoesNotContain(detail.Report.Findings, x => x.Code == "DOCUMENT_YEAR_DIFFERENCE");
+        if (profile == "declared-not-required") Assert.Equal(basis, detail.NonApplicabilityBasis);
+    }
     [Fact]
     public async Task Detail_missing_or_invalid_ID_returns_consistent_problems()
     {
