@@ -11,9 +11,11 @@ public sealed class VinDecoder(WmiCatalog catalog)
     {
         var errors = new Dictionary<string, string[]>();
         var trimmed = input.Vin?.Trim(' ', '\t', '\r', '\n') ?? "";
-        if (trimmed.Length != 17) errors["vin"] = ["Ingresá un VIN de 17 caracteres."];
+        var vinErrors = new List<string>();
+        if (trimmed.Length != 17) vinErrors.Add("Ingresá un VIN de 17 caracteres.");
         if (trimmed.Any(c => !char.IsAsciiLetterOrDigit(c) || "IOQioq".Contains(c)))
-            errors["vin"] = ["Usá solo letras ASCII y números, sin I, O ni Q; no quites ni reemplaces caracteres internos."];
+            vinErrors.Add("Usá solo letras ASCII y números, sin I, O ni Q; no quites ni reemplaces caracteres internos.");
+        if (vinErrors.Count > 0) errors["vin"] = vinErrors.ToArray();
         var profile = input.Profile?.Trim().ToLowerInvariant() ?? "unspecified";
         if (!Profiles.Contains(profile, StringComparer.Ordinal)) errors["profile"] = ["Elegí un perfil normativo disponible."];
         var basis = input.NonApplicabilityBasis?.Trim();

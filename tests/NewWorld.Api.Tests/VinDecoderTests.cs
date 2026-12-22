@@ -22,6 +22,13 @@ public sealed class VinDecoderTests
         Assert.Null(result.Report); Assert.True(result.Errors.ContainsKey("vin"));
     }
     [Fact]
+    public void Length_and_character_errors_are_both_preserved_for_the_same_field()
+    {
+        var messages = decoder.Decode(new("short")).Errors["vin"];
+        Assert.Contains(messages, x => x.Contains("17 caracteres"));
+        Assert.Contains(messages, x => x.Contains("sin I, O ni Q"));
+    }
+    [Fact]
     public void ASCII_normalization_is_visible_and_does_not_infer_US_from_known_WMI()
     {
         var report = decoder.Decode(new(" \t1hgzzzaa8tz000001\r\n")).Report!;
