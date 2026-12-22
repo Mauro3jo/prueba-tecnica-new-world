@@ -1,7 +1,7 @@
 import type { VinInput, VinReport } from './vin-client';
 export type CreateInput = VinInput & { documentManufacturer: string; documentCountry: string; documentYear?: number; observations: string; differences: string };
 export type Mutation = { id: string; state: string; version: number };
-export type Detail = Mutation & CreateInput & { createdAt: string; createdById: string; createdByEmail: string; report: VinReport | null; events: { id: string; kind: string; note: string; occurredAt: string; actorId: string; actorEmail: string }[] };
+export type Detail = Mutation & Omit<CreateInput, 'profile'> & { decodeProfile: string; createdAt: string; createdById: string; createdByEmail: string; report: VinReport | null; events: { id: string; kind: string; note: string; occurredAt: string; actorId: string; actorEmail: string }[] };
 export class InspectionError extends Error {
   constructor(public status: number, public errors: Record<string, string[]> = {}, message = 'No se pudo completar la solicitud.') { super(message); }
 }

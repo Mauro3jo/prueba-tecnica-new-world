@@ -44,7 +44,7 @@ export function InspectionById({ supervisor, createdId }: { supervisor: boolean;
     catch (e) { setError(errorText(e)); if (e instanceof InspectionError && e.status === 409) setConflict(true); }
     finally { setBusy(false); }
   }
-  return <section aria-label="Inspección por ID"><h3>Abrir inspección por ID</h3><p>Compartí el ID con un supervisor. Esta etapa no incluye listado.</p>
+  return <section aria-label="Inspección por ID"><h3>Abrir inspección por ID</h3><p>Compartí el ID con un supervisor para su revisión.</p>
     <form onSubmit={open}><label>ID de inspección<input required value={id} disabled={busy} onChange={e => { setId(e.target.value); setDetail(null); setConflict(false); setError(''); }} /></label><button disabled={busy || !id.trim()}>Abrir / actualizar detalle</button></form>
     {createdId && <p role="status">ID registrado: <code>{createdId}</code>. Abrí el detalle para consultar el historial.</p>}
     {error && <p role="alert">{error}{conflict && ' Conflicto de versión: actualizá el detalle. No se reenvía automáticamente.'}</p>}
@@ -52,7 +52,11 @@ export function InspectionById({ supervisor, createdId }: { supervisor: boolean;
       <p>ID: <code>{detail.id}</code></p><p>Registró: {detail.createdByEmail} · {new Date(detail.createdAt).toLocaleString()}</p>
       <p>Fabricante documental: {detail.documentManufacturer || 'Sin informar'}</p><p>Procedencia documental: {detail.documentCountry || 'Sin informar'}</p><p>Año documental: {detail.documentYear ?? 'Sin informar'}</p>
       <p>Observaciones: {detail.observations}</p><p>Diferencias declaradas: {detail.differences}</p>
-      {detail.report && <><p>Año VIN condicional al contexto: {detail.report.modelYear.year ?? 'Sin determinar'}</p><ul>{detail.report.findings.map(f => <li key={f.code}>{f.message}</li>)}</ul><p className="notice">{detail.report.authenticityNotice}</p></>}
+      <p>Contexto declarado: {({ unspecified: 'Sin contexto normativo confirmado', us: 'US confirmado, ciclo de año sin resolver', 'us-light-1980-2039': 'US ligero, período 1980–2039 confirmado', 'declared-not-required': 'No exigencia declarada con fundamento' } as Record<string, string>)[detail.decodeProfile] ?? detail.decodeProfile}</p>
+      {detail.nonApplicabilityBasis && <p>Fundamento de no exigencia: {detail.nonApplicabilityBasis}</p>}
+      {detail.report && <><p>Fabricante de referencia WMI: {detail.report.manufacturer.name ?? 'Sin referencia en el catálogo'}</p><p>País del registro WMI: {detail.report.manufacturer.reportedCountry ?? 'Desconocido'}; no verifica ensamblaje.</p>
+      <p>Dígito verificador: {({ UnknownApplicability: 'Aplicabilidad desconocida; no evaluado', NotRequiredDeclared: 'No exigido según declaración; no evaluado', Matches: 'Coincide bajo el perfil US declarado', Mismatch: 'No coincide: requiere cotejo' } as Record<string, string>)[detail.report.checkDigit.status] ?? detail.report.checkDigit.status}</p>
+      <p>Año VIN condicional al contexto: {detail.report.modelYear.year ?? 'Sin determinar'}</p><ul>{detail.report.findings.map(f => <li key={f.code}>{f.message}</li>)}</ul><p className="notice">{detail.report.authenticityNotice}</p></>}
       <h4>Historial</h4><ol>{detail.events.map(event => <li key={event.id}>{kindLabel[event.kind] ?? event.kind}: {event.note} · {event.actorEmail} · {new Date(event.occurredAt).toLocaleString()}</li>)}</ol>
       {supervisor && detail.state === 'Pending' && <fieldset disabled={busy || conflict}><legend>Decisión del supervisor</legend><label>Motivo de decisión<textarea required maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} /></label><button disabled={!reason.trim()} onClick={() => decide('approve')}>Aprobar inspección</button><button disabled={!reason.trim()} onClick={() => decide('reject')}>Rechazar inspección</button></fieldset>}
       {!supervisor && <p>La resolución corresponde al perfil Supervisor.</p>}
