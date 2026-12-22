@@ -169,6 +169,25 @@ public sealed class SessionTests(PostgresFixture postgres)
         Assert.Equal(2, await db.Users.CountAsync(x => x.Email == DemoAccounts.InspectorEmail || x.Email == DemoAccounts.SupervisorEmail));
     }
     [Fact]
+    public async Task Missing_credential_file_never_rotates_existing_account_passwords()
+    {
+        await using var factory = Factory(); using var client = Client(factory);
+        await using var scope = factory.Services.CreateAsyncScope();
+        await using var before = postgres.NewContext();
+        var hash = await before.Users.Where(x => x.Email == DemoAccounts.InspectorEmail).Select(x => x.PasswordHash).SingleAsync();
+        var backup = postgres.CredentialsFile + ".backup";
+        File.Move(postgres.CredentialsFile, backup);
+        try
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => DemoAccounts.SeedAsync(scope.ServiceProvider));
+            Assert.False(File.Exists(postgres.CredentialsFile));
+            await using var fresh = postgres.NewContext();
+            Assert.Equal(hash, await fresh.Users.Where(x => x.Email == DemoAccounts.InspectorEmail).Select(x => x.PasswordHash).SingleAsync());
+        }
+        finally { File.Move(backup, postgres.CredentialsFile); }
+    }
+
+    [Fact]
     public async Task Production_refuses_reserved_demo_login_even_when_database_is_reused()
     {
         await using var demo = Factory(); using var first = Client(demo); await Token(first);

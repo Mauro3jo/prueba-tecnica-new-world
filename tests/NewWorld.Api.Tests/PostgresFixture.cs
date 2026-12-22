@@ -24,7 +24,7 @@ public sealed class PostgresFixture : IAsyncLifetime
         if (string.IsNullOrWhiteSpace(admin))
         {
             container = new PostgreSqlBuilder("postgres:17-alpine").WithDatabase("postgres")
-                .WithUsername("postgres").WithPassword("synthetic-test-only").Build();
+                .WithUsername("postgres").WithPassword(Guid.NewGuid().ToString("N")).Build();
             await container.StartAsync();
             admin = container.GetConnectionString();
         }
