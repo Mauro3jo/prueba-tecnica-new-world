@@ -60,6 +60,12 @@ jobs:
       - run: bash scripts/smoke.sh
       - run: BROWSER_FAULT_CASES=true npm run test:smoke --prefix web
       - run: |
+          umask 077
+          docker compose exec -T api cat /var/lib/newworld-demo/accounts.json > "$RUNNER_TEMP/new-world-demo-credentials.json"
+          DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:session --prefix web
+      - run: rm -f "$RUNNER_TEMP/new-world-demo-credentials.json"
+        if: always()
+      - run: |
           docker compose stop postgres
           python3 scripts/readiness-down-smoke.py
           test "$(curl --fail --silent http://localhost:8080/health/live)" = Healthy
