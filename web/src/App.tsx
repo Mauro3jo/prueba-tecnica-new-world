@@ -1,36 +1,33 @@
 import { useEffect, useState } from 'react';
 
-type Health = { api: boolean; database: boolean };
+type Availability = 'checking' | 'available' | 'unavailable';
+const label = (value: Availability) => value === 'checking' ? 'Comprobando…' : value === 'available' ? 'Disponible' : 'No disponible';
 export default function App() {
   const [attempt, setAttempt] = useState(0);
-  const [health, setHealth] = useState<Health | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [api, setApi] = useState<Availability>('checking');
+  const [database, setDatabase] = useState<Availability>('checking');
+  const loading = api === 'checking' || database === 'checking';
   useEffect(() => {
-    const controller = new AbortController();
     let active = true;
-    const timeout = window.setTimeout(() => controller.abort(), 5000);
-    setLoading(true); setError(''); setHealth(null);
-    (async () => {
+    const controllers = [new AbortController(), new AbortController()];
+    setApi('checking'); setDatabase('checking');
+    async function probe(path: string, controller: AbortController,
+      read: (response: Response) => Promise<boolean>, update: (value: Availability) => void) {
+      const timeout = window.setTimeout(() => controller.abort(), 3000);
       try {
-        const [api, database] = await Promise.all([
-          fetch('/api/status', { signal: controller.signal }),
-          fetch('/health/ready', { signal: controller.signal }),
-        ]);
-        if (!api.ok) throw new Error('API status failed');
-        const status: unknown = await api.json();
-        if (!status || typeof status !== 'object' || !('status' in status) || status.status !== 'ok')
-          throw new Error('Unexpected API contract');
-        const databaseReady = database.ok && await database.text() === 'Healthy';
-        if (active) setHealth({ api: true, database: databaseReady });
+        const response = await fetch(path, { signal: controller.signal });
+        const available = response.ok && await read(response);
+        if (active) update(available ? 'available' : 'unavailable');
       } catch {
-        if (active) setError('No se pudo comprobar la conexión. Revisá los servicios y volvé a intentar.');
-      } finally {
-        window.clearTimeout(timeout);
-        if (active) setLoading(false);
-      }
-    })();
-    return () => { active = false; window.clearTimeout(timeout); controller.abort(); };
+        if (active) update('unavailable');
+      } finally { window.clearTimeout(timeout); }
+    }
+    void probe('/api/status', controllers[0], async response => {
+      const status: unknown = await response.json();
+      return !!status && typeof status === 'object' && 'status' in status && status.status === 'ok';
+    }, setApi);
+    void probe('/health/ready', controllers[1], async response => await response.text() === 'Healthy', setDatabase);
+    return () => { active = false; controllers.forEach(controller => controller.abort()); };
   }, [attempt]);
   return <main>
     <p className="eyebrow">NEW WORLD · ETAPA 1</p>
@@ -39,11 +36,11 @@ export default function App() {
     <section aria-label="Estado de servicios" className="panel">
       <h2>Estado de servicios</h2>
       {loading && <p role="status">Comprobando conexión…</p>}
-      {error && <p role="alert" className="notice">{error}</p>}
-      {health && <dl>
-        <div><dt>API</dt><dd className="good">Disponible</dd></div>
-        <div><dt>PostgreSQL</dt><dd className={health.database ? 'good' : 'notice'}>{health.database ? 'Disponible' : 'No disponible'}</dd></div>
-      </dl>}
+      {api === 'unavailable' && <p role="alert" className="notice">No se pudo comprobar la API. Revisá el servicio y volvé a intentar.</p>}
+      <dl>
+        <div><dt>API</dt><dd className={api === 'available' ? 'good' : api === 'unavailable' ? 'notice' : ''}>{label(api)}</dd></div>
+        <div><dt>PostgreSQL</dt><dd className={database === 'available' ? 'good' : database === 'unavailable' ? 'notice' : ''}>{label(database)}</dd></div>
+      </dl>
       <button disabled={loading} onClick={() => setAttempt(value => value + 1)}>Volver a comprobar</button>
     </section>
     <p className="scope">Preparación del entorno. La funcionalidad de inspecciones se incorporará en etapas posteriores.</p>

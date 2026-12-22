@@ -7,12 +7,32 @@ try {
   await expect(page).toHaveTitle('New World · base técnica');
   await expect(page.getByRole('heading', { name: 'Base técnica', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Volver a comprobar' })).toBeEnabled();
-  if (process.env.EXPECT_DB_UNAVAILABLE === 'true') {
-    await expect(page.getByText('No disponible', { exact: true })).toBeVisible();
-    await expect(page.getByText('Disponible', { exact: true })).toHaveCount(1);
-  } else await expect(page.getByText('Disponible', { exact: true })).toHaveCount(2);
+  const apiState = page.locator('dl > div').filter({ hasText: 'API' }).locator('dd');
+  const databaseState = page.locator('dl > div').filter({ hasText: 'PostgreSQL' }).locator('dd');
+  await expect(apiState).toHaveText('Disponible');
+  await expect(databaseState).toHaveText(process.env.EXPECT_DB_UNAVAILABLE === 'true' ? 'No disponible' : 'Disponible');
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   if (process.env.SCREENSHOT_PATH) await page.screenshot({ path: process.env.SCREENSHOT_PATH, fullPage: true });
   console.log('Browser smoke passed: ' + (process.env.EXPECT_DB_UNAVAILABLE === 'true' ? 'API available, PostgreSQL unavailable' : 'API and PostgreSQL available'));
+  if (process.env.BROWSER_FAULT_CASES === 'true') {
+    for (const fault of ['network', 'timeout']) {
+      await page.route('**/health/ready', async route => {
+        if (fault === 'network') await route.abort('failed');
+        else {
+          await new Promise(resolve => setTimeout(resolve, 4000));
+          try { await route.fulfill({ status: 503, body: 'Unhealthy' }); } catch { /* The client already aborted. */ }
+        }
+      });
+      await page.reload();
+      // API must be visible before the readiness timeout, rather than waiting for both.
+      await expect(apiState).toHaveText('Disponible');
+      await expect(page.getByRole('button', { name: 'Volver a comprobar' })).toBeEnabled();
+      await expect(databaseState).toHaveText('No disponible');
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await page.unroute('**/health/ready');
+      console.log('Browser readiness regression passed: ' + fault + '; API stays available.');
+    }
+  }
 } finally { await browser.close(); }
