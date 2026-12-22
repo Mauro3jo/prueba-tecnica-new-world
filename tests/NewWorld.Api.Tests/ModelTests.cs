@@ -68,6 +68,11 @@ public sealed class ModelTests(PostgresFixture postgres)
         }
         await using (var fresh = postgres.NewContext())
         {
+            fresh.InspectionEvents.Add(new InspectionEvent { InspectionId = id, ActorId = Guid.NewGuid() });
+            await Assert.ThrowsAsync<DbUpdateException>(() => fresh.SaveChangesAsync());
+        }
+        await using (var fresh = postgres.NewContext())
+        {
             await Assert.ThrowsAsync<Npgsql.PostgresException>(() => fresh.Database.ExecuteSqlInterpolatedAsync($"UPDATE \"Inspections\" SET \"Version\" = 0 WHERE \"Id\" = {id}"));
             Assert.True(await fresh.Inspections.AnyAsync(x => x.Id == id));
         }

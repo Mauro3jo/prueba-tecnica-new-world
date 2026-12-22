@@ -1,11 +1,36 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using NewWorld.Api;
+using NewWorld.Api.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHealthChecks().AddCheck<DatabaseReadiness>("database", tags: ["ready"]);
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+{
+    context.ProblemDetails.Instance ??= context.HttpContext.Request.Path;
+    context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+});
+builder.Services.AddExceptionHandler<ApiErrors>();
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+builder.AddSessionSecurity();
 var app = builder.Build();
+await DemoAccounts.InitializeAsync(app);
 app.UseExceptionHandler();
+app.UseStatusCodePages(async context =>
+{
+    var http = context.HttpContext;
+    if (http.Response.StatusCode is 400 or 415)
+        await Results.ValidationProblem(new Dictionary<string, string[]> { ["body"] = ["Enviá JSON válido con los tipos requeridos."] },
+            statusCode: http.Response.StatusCode, instance: http.Request.Path).ExecuteAsync(http);
+    else await Results.Problem(statusCode: http.Response.StatusCode, instance: http.Request.Path).ExecuteAsync(http);
+});
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/session")) context.Response.Headers.CacheControl = "no-store";
+    await next(context);
+});
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapSession();
 app.MapGet("/api/status", () => new { name = "New World API", status = "ok" });
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions

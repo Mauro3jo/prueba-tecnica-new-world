@@ -1,3 +1,5 @@
+using System.Text.Json;
+using NewWorld.Api.Security;
 using Microsoft.EntityFrameworkCore;
 using NewWorld.Api.Data;
 using Npgsql;
@@ -11,6 +13,9 @@ public sealed class PostgresFixture : IAsyncLifetime
     private PostgreSqlContainer? container;
     private string admin = "";
     private readonly string name = "nw_tests_" + Guid.NewGuid().ToString("N");
+    public string CredentialsFile { get; } = Path.Combine(Path.GetTempPath(), "nw-credentials-" + Guid.NewGuid().ToString("N"), "accounts.json");
+    public DemoCredential Credential(bool supervisor = false) => JsonSerializer.Deserialize<DemoCredential[]>(File.ReadAllText(CredentialsFile))!
+        .Single(x => x.Role == (supervisor ? SecuritySetup.Supervisor : SecuritySetup.Inspector));
     public string ConnectionString { get; private set; } = "";
     public AppDbContext NewContext() => new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(ConnectionString).Options);
     public async Task InitializeAsync()
@@ -42,5 +47,6 @@ public sealed class PostgresFixture : IAsyncLifetime
             await command.ExecuteNonQueryAsync();
         }
         if (container is not null) await container.DisposeAsync();
+        if (File.Exists(CredentialsFile)) Directory.Delete(Path.GetDirectoryName(CredentialsFile)!, recursive: true);
     }
 }
