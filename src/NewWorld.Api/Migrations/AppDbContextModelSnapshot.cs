@@ -229,10 +229,35 @@ namespace NewWorld.Api.Migrations
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("DecodeProfile")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasDefaultValue("unspecified");
+
                     b.Property<string>("Differences")
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("DocumentCountry")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DocumentManufacturer")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int?>("DocumentYear")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("NonApplicabilityBasis")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
 
                     b.Property<string>("Observations")
                         .IsRequired()
@@ -255,6 +280,9 @@ namespace NewWorld.Api.Migrations
                         .HasMaxLength(17)
                         .HasColumnType("character varying(17)");
 
+                    b.Property<string>("VinReportJson")
+                        .HasColumnType("jsonb");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
@@ -265,6 +293,8 @@ namespace NewWorld.Api.Migrations
 
                     b.ToTable("Inspections", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Inspection_DocumentYear", "\"DocumentYear\" IS NULL OR \"DocumentYear\" BETWEEN 1000 AND 9999");
+
                             t.HasCheckConstraint("CK_Inspection_State", "\"State\" IN ('Pending', 'Approved', 'Rejected')");
 
                             t.HasCheckConstraint("CK_Inspection_Version", "\"Version\" > 0");
