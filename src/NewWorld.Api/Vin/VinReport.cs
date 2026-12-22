@@ -1,5 +1,5 @@
 namespace NewWorld.Api.Vin;
-public sealed record VinInput(string? Vin, string? Profile = null, string? NonApplicabilityBasis = null);
+public sealed record VinInput(string? Vin = null, string? Profile = null, string? NonApplicabilityBasis = null);
 public sealed record VinOutcome(VinReport? Report, Dictionary<string, string[]> Errors);
 public sealed record WmiEntry(string Identifier, string Manufacturer, string ReportedCountry, string SourceUrl, string RetrievedOn);
 public sealed record ManufacturerReport(string Identifier, string Status, string? Name, string? ReportedCountry, string? SourceUrl, string? RetrievedOn);
