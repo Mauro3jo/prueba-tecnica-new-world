@@ -81,6 +81,7 @@ jobs:
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:vin --prefix web
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:inspection --prefix web
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:history --prefix web
+          node web/scripts/platform-smoke.mjs
       - run: rm -f "$RUNNER_TEMP/new-world-demo-credentials.json" "$RUNNER_TEMP/new-world-domain-snapshot.json"
         if: always()
       - run: |

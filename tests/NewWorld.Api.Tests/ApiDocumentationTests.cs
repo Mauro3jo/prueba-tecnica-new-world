@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 namespace NewWorld.Api.Tests;
 [Collection("Postgres")]
 public sealed class ApiDocumentationTests(PostgresFixture postgres)
@@ -18,5 +19,21 @@ public sealed class ApiDocumentationTests(PostgresFixture postgres)
         Assert.Equal("Supervisor", paths.GetProperty("/api/inspections/{id}/decision").GetProperty("post").GetProperty("x-required-role").GetString());
         Assert.Contains(paths.GetProperty("/api/inspections").GetProperty("post").GetProperty("parameters").EnumerateArray(), x => x.GetProperty("name").GetString() == "Idempotency-Key");
         Assert.Equal("X-CSRF-TOKEN", paths.GetProperty("/api/vin/decode").GetProperty("post").GetProperty("parameters")[0].GetProperty("name").GetString());
+    }
+    [Fact]
+    public async Task Contract_is_not_mapped_in_production()
+    {
+        await using var database = await WorkflowDatabase.CreateAsync(postgres.ConnectionString);
+        await using var demo = database.Factory();
+        await using var production = demo.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string,string?>
+            {
+                ["Database:ApplyMigrations"] = "false", ["Demo:SeedUsers"] = "false", ["Demo:SeedInspections"] = "false"
+            }));
+        });
+        using var client = WorkflowDatabase.Client(production);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/openapi.json")).StatusCode);
     }
 }
