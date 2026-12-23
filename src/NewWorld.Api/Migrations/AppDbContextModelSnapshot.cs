@@ -289,6 +289,8 @@ namespace NewWorld.Api.Migrations
 
                     b.HasIndex("Vin");
 
+                    b.HasIndex("CreatedAt", "Id");
+
                     b.HasIndex("State", "CreatedAt", "Id");
 
                     b.ToTable("Inspections", null, t =>

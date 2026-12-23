@@ -8,9 +8,16 @@ public static class InspectionEndpoints
     public static void MapInspectionWorkflow(this WebApplication app)
     {
         var group = app.MapGroup("/api/inspections").RequireAuthorization(SecuritySetup.Members);
+        group.MapGet("", ListAsync);
         group.MapPost("", CreateAsync).RequireAuthorization(SecuritySetup.Inspector);
         group.MapGet("/{id}", DetailAsync);
         group.MapPost("/{id}/decision", DecideAsync).RequireAuthorization(SecuritySetup.Supervisor);
+    }
+    private static async Task<IResult> ListAsync(HttpContext context, InspectionListService service, CancellationToken token)
+    {
+        var parsed = InspectionListQuery.Parse(context.Request.Query);
+        if (parsed.Errors.Count > 0) return Results.ValidationProblem(parsed.Errors, title: "Revisá los filtros del historial.");
+        return Results.Ok(await service.ListAsync(parsed.Query!, token));
     }
     private static async Task<IResult> CreateAsync(CreateInspectionInput input, HttpContext context, IAntiforgery csrf,
         VinDecoder decoder, InspectionService service, CancellationToken token)
