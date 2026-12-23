@@ -14,15 +14,18 @@ public static class DemoAccounts
     {
         var migrate = app.Configuration.GetValue<bool>("Database:ApplyMigrations");
         var seed = app.Configuration.GetValue<bool>("Demo:SeedUsers");
-        if ((migrate || seed) && !app.Environment.IsEnvironment("Demo"))
+        var inspections = app.Configuration.GetValue<bool>("Demo:SeedInspections");
+        if ((migrate || seed || inspections) && !app.Environment.IsEnvironment("Demo"))
             throw new InvalidOperationException("Automatic migrations and demo users require the Demo environment.");
-        if (!migrate && !seed) return;
+        if (inspections && !seed) throw new InvalidOperationException("Inspection examples require Demo:SeedUsers for reserved demo accounts.");
+        if (!migrate && !seed && !inspections) return;
         if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("Postgres")))
             throw new InvalidOperationException("Configure PostgreSQL explicitly before demo initialization.");
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         if (migrate) await db.Database.MigrateAsync();
         if (seed) await SeedAsync(scope.ServiceProvider);
+        if (inspections) await DemoInspections.SeedAsync(scope.ServiceProvider);
     }
     public static async Task SeedAsync(IServiceProvider services)
     {

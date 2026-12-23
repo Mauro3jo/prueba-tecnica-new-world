@@ -29,13 +29,13 @@ internal sealed class WorkflowDatabase : IAsyncDisposable
         return value;
     }
     public AppDbContext NewContext() => new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(ConnectionString).Options);
-    public WebApplicationFactory<Program> Factory(IInterceptor? interceptor = null) => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+    public WebApplicationFactory<Program> Factory(IInterceptor? interceptor = null, bool seedInspections = false) => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
     {
         builder.UseEnvironment("Demo");
         builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:Postgres"] = ConnectionString, ["Database:ApplyMigrations"] = "true",
-            ["Demo:SeedUsers"] = "true", ["Demo:CredentialsFile"] = CredentialsFile
+            ["Demo:SeedUsers"] = "true", ["Demo:SeedInspections"] = seedInspections.ToString(), ["Demo:CredentialsFile"] = CredentialsFile
         }));
         if (interceptor is not null) builder.ConfigureServices(services => services.AddDbContext<AppDbContext>(options => options.AddInterceptors(interceptor)));
     });

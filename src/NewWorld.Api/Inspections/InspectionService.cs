@@ -9,13 +9,7 @@ public sealed class InspectionService(AppDbContext db, TimeProvider time)
     private static readonly JsonSerializerOptions SnapshotJson = new(JsonSerializerDefaults.Web);
     public async Task<InspectionMutation> CreateAsync(CreateInspectionInput input, VinReport report, Guid actor, CancellationToken token)
     {
-        if (input.DocumentYear.HasValue)
-        {
-            var finding = report.ModelYear.Year.HasValue && input.DocumentYear != report.ModelYear.Year
-                ? new VinFinding("DOCUMENT_YEAR_DIFFERENCE", $"Año documental declarado {input.DocumentYear} frente a año condicional {report.ModelYear.Year}; requiere cotejo, no prueba adulteración.")
-                : report.ModelYear.Year is null ? new VinFinding("DOCUMENT_YEAR_NOT_COMPARED", "No se compara el año documental porque el año VIN no está resuelto en el contexto declarado.") : null;
-            if (finding is not null) report = report with { Findings = [.. report.Findings, finding] };
-        }
+        report = DocumentComparison.AddYearFinding(report, input.DocumentYear);
         await using var transaction = await db.Database.BeginTransactionAsync(token);
         var created = new Inspection
         {

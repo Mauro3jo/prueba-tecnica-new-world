@@ -217,6 +217,20 @@ namespace NewWorld.Api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("NewWorld.Api.Models.DemoSeedRun", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(96)
+                        .HasColumnType("character varying(96)");
+
+                    b.Property<DateTimeOffset>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DemoSeedRuns");
+                });
+
             modelBuilder.Entity("NewWorld.Api.Models.Inspection", b =>
                 {
                     b.Property<Guid>("Id")
