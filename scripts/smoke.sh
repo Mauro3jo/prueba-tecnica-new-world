@@ -2,7 +2,7 @@
 set -euo pipefail
 origin="${BASE_URL:-http://localhost:8080}"
 page=$(curl --fail --silent --show-error "$origin/")
-[[ "$page" == *'<title>New World · base técnica</title>'* ]]
+[[ "$page" == *'<title>Inspecciones VIN · New World</title>'* ]]
 status=$(curl --fail --silent --show-error "$origin/api/status")
 python3 -c 'import json,sys; body=json.loads(sys.argv[1]); assert body["status"] == "ok" and body["name"] == "New World API"' "$status"
 [[ "$(curl --fail --silent --show-error "$origin/health/live")" == Healthy ]]
