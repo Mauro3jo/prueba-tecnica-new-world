@@ -12,7 +12,7 @@ describe('inspection workflow UI', () => {
     render(<InspectionById supervisor={false} createdId="" selectedId={id} />);
     const region = await screen.findByRole('region', { name: 'Detalle de inspección' });
     expect(fetcher.mock.calls[0][0]).toBe('/api/inspections/' + id);
-    expect(region).toHaveFocus(); expect(screen.getByLabelText('ID de inspección')).toHaveValue(id);
+    await waitFor(() => expect(region).toHaveFocus()); expect(screen.getByLabelText('ID de inspección')).toHaveValue(id);
     expect(screen.queryByRole('button', { name: 'Aprobar inspección' })).not.toBeInTheDocument();
   });
 

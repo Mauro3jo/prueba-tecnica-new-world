@@ -65,6 +65,7 @@ jobs:
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:session --prefix web
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:vin --prefix web
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:inspection --prefix web
+          DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:history --prefix web
       - run: rm -f "$RUNNER_TEMP/new-world-demo-credentials.json"
         if: always()
       - run: |

@@ -38,7 +38,7 @@ export default function InspectionList({ onSelect, refreshKey = 0 }: { onSelect:
     {result && <><p role="status">{result.total} inspecciones · Página {result.page} de {Math.max(1, result.totalPages)}</p>
       {result.items.length === 0 ? <p>No se encontraron inspecciones con estos filtros.</p> : <ul className="inspection-list">{result.items.map(item => <li key={item.id}><article>
         <h4>{item.vin}</h4><p>Estado: {states[item.state] ?? item.state}</p><p>Registró: {item.createdByEmail}</p>
-        <p>Registro: <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString('es-AR', { timeZone: 'UTC' })} UTC</time></p>
+        <p>Registro: <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString('es-AR', { timeZone: 'UTC', hourCycle: 'h23' })} UTC</time></p>
         <p>Año documental: {item.documentYear ?? 'Sin informar'} · Versión: {item.version}</p><p>ID: <code>{item.id}</code></p>
         <button aria-label={`Abrir detalle de ${item.vin}, ID ${item.id}`} onClick={() => onSelect(item.id)}>Abrir detalle</button>
       </article></li>)}</ul>}

@@ -26,7 +26,7 @@ describe('server inspection history', () => {
   it('selects the exact ID for existing detail instead of assigning an array index', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(page()))); const select = vi.fn(); render(<InspectionList onSelect={select} />);
     fireEvent.click(await screen.findByRole('button', { name: /Abrir detalle de/ })); expect(select).toHaveBeenCalledWith(item.id);
-    expect(screen.getByText(/UTC/, { selector: 'time' })).toBeVisible();
+    expect(screen.getByText(/23:59:59 UTC/, { selector: 'time' })).toBeVisible();
   });
   it('clears stale rows on errors, shows field messages and retries explicitly', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(page())).mockResolvedValueOnce(response({ title: 'Revisá filtros.', errors: { to: ['Hasta anterior a Desde.'] } }, 400)).mockResolvedValueOnce(response({ items: [], total: 0, page: 1, pageSize: 20, totalPages: 0 })));

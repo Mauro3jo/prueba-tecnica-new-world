@@ -27,3 +27,5 @@ fieldset { margin-top: 1rem; border: 1px solid #789; }
 .inspection-list h4 { margin-top: 0; }
 fieldset { min-width: 0; }
 nav[aria-label="Páginas del historial"] { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.inspection-history select { font: inherit; min-height: 44px; width: 100%; padding: .5rem; border: 1px solid #789; border-radius: .3rem; background: white; color: inherit; box-sizing: border-box; }
