@@ -6,4 +6,5 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16"><PrivateAssets>all</PrivateAssets></PackageReference>
   </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Vin/Data/wmi.json" LogicalName="newworld.wmi.json" /></ItemGroup>
 </Project>

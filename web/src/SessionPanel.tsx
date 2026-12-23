@@ -1,3 +1,4 @@
+import VinQuery from './VinQuery';
 import { useEffect, useState, type FormEvent } from 'react';
 type Session = { id: string; email: string; roles: string[] };
 class RequestError extends Error { constructor(public status: number, message: string) { super(message); } }
@@ -43,7 +44,7 @@ export default function SessionPanel() {
     <h2>{session ? 'Sesión iniciada' : 'Iniciar sesión'}</h2>
     {error && <p role="alert" className="notice">{error}</p>}
     {busy && <p role="status">Comprobando sesión…</p>}
-    {session ? <><p>{session.email}</p><p>Rol: {session.roles.join(', ')}</p><button disabled={busy} onClick={logout}>Salir</button></> :
+    {session ? <><p>{session.email}</p><p>Rol: {session.roles.join(', ')}</p><button disabled={busy} onClick={logout}>Salir</button><VinQuery /></> :
       <form onSubmit={login}><label>Correo de sesión<input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Contraseña de sesión<input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
         <button disabled={busy}>Entrar</button></form>}

@@ -1,0 +1,30 @@
+[
+  {
+    "identifier": "1HG",
+    "manufacturer": "AMERICAN HONDA MOTOR CO., INC.",
+    "reportedCountry": "UNITED STATES (USA)",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/honda?format=json",
+    "retrievedOn": "2026-12-22"
+  },
+  {
+    "identifier": "JTD",
+    "manufacturer": "TOYOTA MOTOR CORPORATION",
+    "reportedCountry": "JAPAN",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/toyota?format=json",
+    "retrievedOn": "2026-12-22"
+  },
+  {
+    "identifier": "WVW",
+    "manufacturer": "VOLKSWAGEN AG",
+    "reportedCountry": "GERMANY",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/volkswagen?format=json",
+    "retrievedOn": "2026-12-22"
+  },
+  {
+    "identifier": "3VW",
+    "manufacturer": "VOLKSWAGEN DE MEXICO SA DE CV",
+    "reportedCountry": "MEXICO",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/volkswagen?format=json",
+    "retrievedOn": "2026-12-22"
+  }
+]
