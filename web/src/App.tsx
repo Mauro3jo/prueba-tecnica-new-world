@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react';
+
+type Availability = 'checking' | 'available' | 'unavailable';
+const label = (value: Availability) => value === 'checking' ? 'Comprobando…' : value === 'available' ? 'Disponible' : 'No disponible';
+export default function App() {
+  const [attempt, setAttempt] = useState(0);
+  const [api, setApi] = useState<Availability>('checking');
+  const [database, setDatabase] = useState<Availability>('checking');
+  const loading = api === 'checking' || database === 'checking';
+  useEffect(() => {
+    let active = true;
+    const controllers = [new AbortController(), new AbortController()];
+    setApi('checking'); setDatabase('checking');
+    async function probe(path: string, controller: AbortController,
+      read: (response: Response) => Promise<boolean>, update: (value: Availability) => void) {
+      const timeout = window.setTimeout(() => controller.abort(), 3000);
+      try {
+        const response = await fetch(path, { signal: controller.signal });
+        const available = response.ok && await read(response);
+        if (active) update(available ? 'available' : 'unavailable');
+      } catch {
+        if (active) update('unavailable');
+      } finally { window.clearTimeout(timeout); }
+    }
+    void probe('/api/status', controllers[0], async response => {
+      const status: unknown = await response.json();
+      return !!status && typeof status === 'object' && 'status' in status && status.status === 'ok';
+    }, setApi);
+    void probe('/health/ready', controllers[1], async response => await response.text() === 'Healthy', setDatabase);
+    return () => { active = false; controllers.forEach(controller => controller.abort()); };
+  }, [attempt]);
+  return <main>
+    <p className="eyebrow">NEW WORLD · ETAPA 1</p>
+    <h1>Base técnica</h1>
+    <p className="intro">Conexión entre la interfaz, la API y PostgreSQL.</p>
+    <section aria-label="Estado de servicios" className="panel">
+      <h2>Estado de servicios</h2>
+      {loading && <p role="status">Comprobando conexión…</p>}
+      {api === 'unavailable' && <p role="alert" className="notice">No se pudo comprobar la API. Revisá el servicio y volvé a intentar.</p>}
+      <dl>
+        <div><dt>API</dt><dd className={api === 'available' ? 'good' : api === 'unavailable' ? 'notice' : ''}>{label(api)}</dd></div>
+        <div><dt>PostgreSQL</dt><dd className={database === 'available' ? 'good' : database === 'unavailable' ? 'notice' : ''}>{label(database)}</dd></div>
+      </dl>
+      <button disabled={loading} onClick={() => setAttempt(value => value + 1)}>Volver a comprobar</button>
+    </section>
+    <p className="scope">Preparación del entorno. La funcionalidad de inspecciones se incorporará en etapas posteriores.</p>
+  </main>;
+}
