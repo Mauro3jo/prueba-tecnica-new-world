@@ -8,6 +8,7 @@ RUN dotnet publish src/NewWorld.Api/NewWorld.Api.csproj --no-restore -c Release 
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /var/lib/newworld-demo && chown "$APP_UID" /var/lib/newworld-demo && chmod 700 /var/lib/newworld-demo
 WORKDIR /app
 COPY --from=build /published/ ./
 ENV ASPNETCORE_HTTP_PORTS=8080
