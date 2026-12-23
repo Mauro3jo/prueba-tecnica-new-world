@@ -1,3 +1,4 @@
+import InspectionList from './InspectionList';
 import { InspectionById } from './InspectionForms';
 import VinQuery from './VinQuery';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -19,6 +20,8 @@ async function write(path: string, body?: unknown) {
     body: body === undefined ? undefined : JSON.stringify(body) });
 }
 export default function SessionPanel() {
+  const [listVisible, setListVisible] = useState(false); const [listRevision, setListRevision] = useState(0);
+  const [selection, setSelection] = useState({ id: '', revision: 0 });
   const [createdId, setCreatedId] = useState('');
   const [session, setSession] = useState<Session | null>(null);
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
@@ -32,13 +35,13 @@ export default function SessionPanel() {
   }, []);
   async function login(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
-    try { await write('login', { email, password }); setPassword(''); setCreatedId(''); setSession(await request<Session>('me')); }
+    try { await write('login', { email, password }); setPassword(''); setCreatedId(''); setSelection({ id: '', revision: 0 }); setListVisible(false); setSession(await request<Session>('me')); }
     catch (e) { setError(e instanceof RequestError ? e.message : 'No se pudo conectar con el servicio de sesión.'); }
     finally { setBusy(false); }
   }
   async function logout() {
     setBusy(true); setError('');
-    try { await write('logout'); setSession(null); setPassword(''); setCreatedId(''); }
+    try { await write('logout'); setSession(null); setPassword(''); setCreatedId(''); setSelection({ id: '', revision: 0 }); setListVisible(false); }
     catch (e) { if (e instanceof RequestError && e.status === 401) setSession(null); else setError('No se pudo cerrar la sesión. Intentá otra vez.'); }
     finally { setBusy(false); }
   }
@@ -46,7 +49,7 @@ export default function SessionPanel() {
     <h2>{session ? 'Sesión iniciada' : 'Iniciar sesión'}</h2>
     {error && <p role="alert" className="notice">{error}</p>}
     {busy && <p role="status">Comprobando sesión…</p>}
-    {session ? <><p>{session.email}</p><p>Rol: {session.roles.join(', ')}</p><button disabled={busy} onClick={logout}>Salir</button><VinQuery onCreated={session.roles.includes('Inspector') ? setCreatedId : undefined} /><InspectionById key={createdId} supervisor={session.roles.includes('Supervisor')} createdId={createdId} /></> :
+    {session ? <><p>{session.email}</p><p>Rol: {session.roles.join(', ')}</p><button disabled={busy} onClick={logout}>Salir</button><VinQuery onCreated={session.roles.includes('Inspector') ? id => { setCreatedId(id); setSelection({ id: '', revision: selection.revision + 1 }); setListRevision(value => value + 1); } : undefined} /><button aria-expanded={listVisible} onClick={() => setListVisible(value => !value)}>{listVisible ? 'Ocultar historial de inspecciones' : 'Ver historial de inspecciones'}</button>{listVisible && <InspectionList refreshKey={listRevision} onSelect={id => setSelection(current => ({ id, revision: current.revision + 1 }))} />}<InspectionById key={createdId + selection.id + selection.revision} supervisor={session.roles.includes('Supervisor')} createdId={selection.id ? '' : createdId} selectedId={selection.id} onResolved={() => setListRevision(value => value + 1)} /></> :
       <form onSubmit={login}><label>Correo de sesión<input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Contraseña de sesión<input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
         <button disabled={busy}>Entrar</button></form>}

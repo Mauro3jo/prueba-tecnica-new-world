@@ -7,6 +7,15 @@ const detail = { id, vin: '1HGZZZAA8TZ000001', state: 'Pending', version: 1, cre
 function response(body: unknown, status = 200) { return { ok: status < 400, status, json: async () => body }; }
 function open() { fireEvent.click(screen.getByRole('button', { name: 'Abrir / actualizar detalle' })); }
 describe('inspection workflow UI', () => {
+  it('opens a selected list ID automatically and focuses the existing read-only detail', async () => {
+    const fetcher = vi.fn().mockResolvedValue(response(detail)); vi.stubGlobal('fetch', fetcher);
+    render(<InspectionById supervisor={false} createdId="" selectedId={id} />);
+    const region = await screen.findByRole('region', { name: 'Detalle de inspección' });
+    expect(fetcher.mock.calls[0][0]).toBe('/api/inspections/' + id);
+    expect(region).toHaveFocus(); expect(screen.getByLabelText('ID de inspección')).toHaveValue(id);
+    expect(screen.queryByRole('button', { name: 'Aprobar inspección' })).not.toBeInTheDocument();
+  });
+
   it('sends documentary data with a fresh CSRF token, without assigning actor, state or version', async () => {
     const token = crypto.randomUUID(); const created = vi.fn();
     const fetcher = vi.fn().mockResolvedValueOnce(response({ requestToken: token })).mockResolvedValueOnce(response({ id, state: 'Pending', version: 1 }, 201)); vi.stubGlobal('fetch', fetcher);

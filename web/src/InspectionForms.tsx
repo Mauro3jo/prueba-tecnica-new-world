@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createInspection, loadInspection, decideInspection, InspectionError, type Detail } from './inspection-client';
 import type { VinInput } from './vin-client';
 const stateLabel: Record<string, string> = { Pending: 'Pendiente', Approved: 'Aprobada', Rejected: 'Rechazada' };
@@ -31,16 +31,24 @@ export function CreateInspectionForm({ input, onCreated }: { input: VinInput; on
     </form>}
   </section>;
 }
-export function InspectionById({ supervisor, createdId }: { supervisor: boolean; createdId: string }) {
-  const [id, setId] = useState(createdId); const [detail, setDetail] = useState<Detail | null>(null);
+export function InspectionById({ supervisor, createdId, selectedId = '', onResolved }: { supervisor: boolean; createdId: string; selectedId?: string; onResolved?: () => void }) {
+  const detailRegion = useRef<HTMLElement>(null);
+  const [id, setId] = useState(selectedId || createdId); const [detail, setDetail] = useState<Detail | null>(null);
   const [reason, setReason] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [conflict, setConflict] = useState(false);
+  useEffect(() => {
+    if (!selectedId) return;
+    let active = true; setBusy(true); setError('');
+    loadInspection(selectedId).then(value => { if (active) setDetail(value); }).catch(e => { if (active) setError(errorText(e)); }).finally(() => { if (active) setBusy(false); });
+    return () => { active = false; };
+  }, [selectedId]);
+  useEffect(() => { if (selectedId && detail) detailRegion.current?.focus(); }, [selectedId, detail]);
   async function open(event?: FormEvent) {
     event?.preventDefault(); setBusy(true); setError(''); setDetail(null); setConflict(false); setReason('');
     try { setDetail(await loadInspection(id.trim())); } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   }
   async function decide(decision: 'approve' | 'reject') {
     if (!detail) return; setBusy(true); setError('');
-    try { await decideInspection(detail.id, detail.version, decision, reason); setDetail(await loadInspection(detail.id)); setReason(''); }
+    try { await decideInspection(detail.id, detail.version, decision, reason); onResolved?.(); setDetail(await loadInspection(detail.id)); setReason(''); }
     catch (e) { setError(errorText(e)); if (e instanceof InspectionError && e.status === 409) setConflict(true); }
     finally { setBusy(false); }
   }
@@ -48,7 +56,7 @@ export function InspectionById({ supervisor, createdId }: { supervisor: boolean;
     <form onSubmit={open}><label>ID de inspección<input required value={id} disabled={busy} onChange={e => { setId(e.target.value); setDetail(null); setConflict(false); setError(''); }} /></label><button disabled={busy || !id.trim()}>Abrir / actualizar detalle</button></form>
     {createdId && <p role="status">ID registrado: <code>{createdId}</code>. Abrí el detalle para consultar el historial.</p>}
     {error && <p role="alert">{error}{conflict && ' Conflicto de versión: actualizá el detalle. No se reenvía automáticamente.'}</p>}
-    {detail && <section aria-label="Detalle de inspección"><h3>{detail.vin}</h3><p>Estado: {stateLabel[detail.state] ?? detail.state} · Versión: {detail.version}</p>
+    {detail && <section aria-label="Detalle de inspección" ref={detailRegion} tabIndex={-1}><h3>{detail.vin}</h3><p>Estado: {stateLabel[detail.state] ?? detail.state} · Versión: {detail.version}</p>
       <p>ID: <code>{detail.id}</code></p><p>Registró: {detail.createdByEmail} · {new Date(detail.createdAt).toLocaleString()}</p>
       <p>Fabricante documental: {detail.documentManufacturer || 'Sin informar'}</p><p>Procedencia documental: {detail.documentCountry || 'Sin informar'}</p><p>Año documental: {detail.documentYear ?? 'Sin informar'}</p>
       <p>Observaciones: {detail.observations}</p><p>Diferencias declaradas: {detail.differences}</p>
