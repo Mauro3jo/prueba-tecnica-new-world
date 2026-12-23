@@ -52,7 +52,7 @@ public static class DemoInspections
             var row = new Inspection
             {
                 Vin = report.Vin, DecodeProfile = report.Profile, DocumentYear = example.Year,
-                DocumentManufacturer = "Documento sintético de práctica", DocumentCountry = "Procedencia documental ficticia",
+                DocumentManufacturer = report.Manufacturer.Name ?? "", DocumentCountry = "",
                 Observations = "DEMO: datos y horarios sintéticos de práctica. No representan un vehículo inspeccionado.", Differences = example.Differences,
                 CreatedById = inspector.Id, CreatedAt = createdAt, State = InspectionState.Pending,
                 VinReportJson = JsonSerializer.Serialize(report, new JsonSerializerOptions(JsonSerializerDefaults.Web))

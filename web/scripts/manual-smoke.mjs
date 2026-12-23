@@ -38,7 +38,7 @@ try {
   expect(await inspector.getByRole('button', { name: 'Aprobar inspección' }).count()).toBe(0);
   await inspector.getByLabel('VIN de 17 caracteres').fill('1HGZZZAA8TZ000001'); await inspector.getByLabel('Contexto documentado').selectOption('us-light-1980-2039');
   await inspector.getByRole('button', { name: 'Consultar VIN', exact: true }).click(); await expect(inspector.getByRole('region', { name: 'Resultado VIN' })).toBeVisible();
-  await inspector.getByLabel('Fabricante documental (opcional)').fill('Documento de práctica sintético'); await inspector.getByLabel('Procedencia documental (opcional)').fill('Procedencia documental ficticia'); await inspector.getByLabel('Año documental (opcional)').fill('2020');
+  await inspector.getByLabel('Fabricante documental (opcional)').fill('AMERICAN HONDA MOTOR CO., INC.'); await inspector.getByLabel('Año documental (opcional)').fill('2020');
   await inspector.getByLabel('Observaciones', { exact: true }).fill('Ejercicio del manual: cotejo de documentación ficticia.'); await inspector.getByLabel('Diferencias o ausencia explícita').fill('Año declarado 2020 frente a año VIN condicional 2026. Requiere revisión; no prueba adulteración.');
   await capture(inspector.getByRole('region', { name: 'Registrar inspección' }), '04-registro-inspector.png');
   const createdResponse = inspector.waitForResponse(r => r.url().endsWith('/api/inspections') && r.request().method() === 'POST'); await inspector.getByRole('button', { name: 'Guardar inspección pendiente' }).click(); const created = await createdResponse; expect(created.status()).toBe(201); const { id } = await created.json();

@@ -31,7 +31,7 @@ public sealed class DemoInspectionTests(PostgresFixture postgres)
         {
             Assert.Contains("DEMO", row.Observations); Assert.Equal(inspectorId, row.CreatedById);
             var report = JsonSerializer.Deserialize<VinReport>(row.VinReportJson!, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
-            Assert.Equal(row.Vin, report.Vin); Assert.Contains("no certifica", report.AuthenticityNotice);
+            Assert.Equal(row.Vin, report.Vin); Assert.Equal(report.Manufacturer.Name ?? "", row.DocumentManufacturer); Assert.Equal("", row.DocumentCountry); Assert.Contains("no certifica", report.AuthenticityNotice);
             var history = events.Where(x => x.InspectionId == row.Id).ToArray(); var creation = Assert.Single(history, x => x.Kind == EventKind.Created);
             Assert.Equal(inspectorId, creation.ActorId); Assert.Equal(row.CreatedAt, creation.OccurredAt);
             if (row.State == InspectionState.Pending) { Assert.Equal(1, row.Version); Assert.Single(history); }
