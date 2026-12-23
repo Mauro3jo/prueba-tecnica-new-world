@@ -8,6 +8,17 @@ function fill() {
   fireEvent.change(screen.getByLabelText('Contraseña de sesión'), { target: { value: crypto.randomUUID() } });
 }
 describe('minimal session', () => {
+  it('clears the password after an unavailable login and does not retry automatically', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(response(401, {})).mockResolvedValueOnce(response(200, { requestToken: crypto.randomUUID() }))
+      .mockResolvedValueOnce(response(503, { title: 'Base de datos temporalmente no disponible.' }));
+    vi.stubGlobal('fetch', fetcher); render(<SessionPanel />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled());
+    fill(); fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('temporalmente no disponible');
+    await waitFor(() => expect(screen.getByLabelText('Contraseña de sesión')).toHaveValue(''));
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
   it('offers login for anonymous users without showing an error', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(401, { title: 'Unauthorized' })));
     render(<SessionPanel />);

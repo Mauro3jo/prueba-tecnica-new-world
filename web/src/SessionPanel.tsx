@@ -37,7 +37,7 @@ export default function SessionPanel() {
     event.preventDefault(); setBusy(true); setError('');
     try { await write('login', { email, password }); setPassword(''); setCreatedId(''); setSelection({ id: '', revision: 0 }); setListVisible(false); setSession(await request<Session>('me')); }
     catch (e) { setError(e instanceof RequestError ? e.message : 'No se pudo conectar con el servicio de sesión.'); }
-    finally { setBusy(false); }
+    finally { setPassword(''); setBusy(false); }
   }
   async function logout() {
     setBusy(true); setError('');

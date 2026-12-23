@@ -7,6 +7,14 @@ const detail = { id, vin: '1HGZZZAA8TZ000001', state: 'Pending', version: 1, cre
 function response(body: unknown, status = 200) { return { ok: status < 400, status, json: async () => body }; }
 function open() { fireEvent.click(screen.getByRole('button', { name: 'Abrir / actualizar detalle' })); }
 describe('inspection workflow UI', () => {
+  it('preserves uncertain-write guidance from a transient 503 and does not resubmit', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(response({ requestToken: crypto.randomUUID() })).mockResolvedValueOnce(response({ title: 'Base temporalmente no disponible.', detail: 'Consultá el historial antes de repetir el envío; no se pudo confirmar su resultado.' }, 503));
+    vi.stubGlobal('fetch', fetcher); render(<CreateInspectionForm input={{ vin: detail.vin, profile: 'unspecified' }} onCreated={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Observaciones'), { target: { value: 'Cotejo sintético.' } }); fireEvent.change(screen.getByLabelText('Diferencias o ausencia explícita'), { target: { value: 'Sin diferencias declaradas.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar inspección pendiente' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Consultá el historial antes de repetir'); expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it('opens a selected list ID automatically and focuses the existing read-only detail', async () => {
     const fetcher = vi.fn().mockResolvedValue(response(detail)); vi.stubGlobal('fetch', fetcher);
     render(<InspectionById supervisor={false} createdId="" selectedId={id} />);

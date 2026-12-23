@@ -10,7 +10,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     const response = await fetch(path, { ...init, credentials: 'same-origin', signal: controller.signal });
     const body = await response.json();
-    if (!response.ok) throw new InspectionError(response.status, body.errors, body.title);
+    if (!response.ok) throw new InspectionError(response.status, body.errors, [body.title, body.detail].filter(value => typeof value === 'string').join(' ') || undefined);
     return body as T;
   } finally { window.clearTimeout(timer); }
 }
