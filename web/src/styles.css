@@ -31,3 +31,24 @@ nav[aria-label="Páginas del historial"] { display: flex; flex-wrap: wrap; gap: 
 .inspection-history select { font: inherit; min-height: 44px; width: 100%; padding: .5rem; border: 1px solid #789; border-radius: .3rem; background: white; color: inherit; box-sizing: border-box; }
 
 a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex="-1"]:focus-visible { outline: 3px solid #33664d; outline-offset: 3px; }
+/* A single semantic table becomes a compact card layout on narrow screens. */
+main { width:min(1220px, calc(100% - 48px)); margin:36px auto; }
+h1 { font-size:clamp(2rem, 5vw, 3rem); } h3 { font-size:1.2rem; }
+.panel { padding:28px; margin:24px 0; } .session-panel > form { max-width:440px; }
+.session-bar { display:flex; justify-content:space-between; gap:20px; align-items:center; padding-bottom:16px; border-bottom:1px solid #d3dfd7; } .session-bar p { margin:0; }
+.workspace-nav { display:flex; flex-wrap:wrap; gap:8px; padding:20px 0; border-bottom:1px solid #d3dfd7; }
+.workspace-nav button, button.secondary { background:#edf3ef; color:#173b2d; border:1px solid #7e9689; }
+.workspace-nav button[aria-current=page] { background:#173f32; color:white; border-color:#173f32; }
+.technical { margin:20px 0; color:#40594e; } .technical summary { cursor:pointer; padding:10px 0; } .technical .panel { max-width:600px; margin:4px 0; }
+.vin-query { border:0; margin-top:0; } .vin-query > form { max-width:720px; } .vin-result { border-top:1px solid #d3dfd7; margin-top:24px; padding-top:16px; }
+.vin-result > section form { max-width:800px; } .inspection-history fieldset { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:18px; border-color:#bbc9c0; border-radius:8px; }
+.inspection-table,.comparison { width:100%; border-collapse:collapse; margin:20px 0; table-layout:fixed; }
+caption { text-align:left; font-weight:700; padding:12px 0; } th,td { text-align:left; vertical-align:top; padding:14px 10px; border-bottom:1px solid #cbd8cf; overflow-wrap:anywhere; }
+thead th { background:#edf3ef; font-size:.875rem; } .inspection-table th:first-child { width:25%; } .inspection-table th:nth-child(3) { width:24%; } small { display:block; font-size:.75rem; font-weight:400; margin-top:6px; }
+.tag { display:inline-block; padding:3px 9px; border-radius:4px; font-weight:700; font-size:.875rem; } .tag.Pending { background:#fff1cf; color:#664b00; } .tag.Approved { background:#d7eddf; color:#194b2d; } .tag.Rejected { background:#ffe0df; color:#812326; }
+.detail-id { display:flex; flex-wrap:wrap; gap:12px; align-items:center; } .detail-id p { margin-right:auto; }
+.audit-timeline { list-style:none; border-left:3px solid #adc4b3; margin-left:10px; padding-left:24px; } .audit-timeline li { position:relative; margin:16px 0; padding:10px; background:#f4f7f5; } .audit-timeline li:before { content:''; width:12px; height:12px; border-radius:50%; background:#37694c; position:absolute; left:-32px; top:18px; }
+button.approve { background:#226341; } button.reject { background:#972f31; } fieldset button { margin:8px 8px 4px 0; }
+.confirmation { border:2px solid #78652f; padding:20px; background:#fff7e5; margin-top:16px; } .confirmation button { margin:8px 12px 0 0; }
+[hidden] { display:none !important; } [aria-invalid=true] { border:2px solid #a52c31 !important; } .inbox-note { background:#edf3ef; padding:12px 16px; border-left:4px solid #37694c; }
+@media(max-width:740px) { main { width:calc(100% - 24px); margin-top:24px; } .panel { padding:16px; } .session-bar { align-items:flex-start; } .session-bar p { overflow-wrap:anywhere; } .workspace-nav button { flex-grow:1; } .inspection-history fieldset { grid-template-columns:1fr; } .inspection-table, .inspection-table tbody, .inspection-table tr, .inspection-table td, .inspection-table th { display:block; width:100% !important; } .inspection-table thead { position:absolute; width:1px !important; height:1px; overflow:hidden; clip-path:inset(50%); } .inspection-table tr { border:1px solid #cbd8cf; border-radius:8px; margin:14px 0; padding:8px; } .inspection-table td,.inspection-table th { padding:8px; border:0; } .inspection-table td[data-label]:before { content:attr(data-label) ': '; font-weight:700; } .inspection-table td button { width:100%; } .comparison { font-size:.8rem; } .comparison th,.comparison td { padding:10px 5px; } }

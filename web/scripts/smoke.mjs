@@ -6,7 +6,7 @@ try {
   await page.goto(process.env.BASE_URL ?? 'http://localhost:8080');
   await expect(page).toHaveTitle('Inspecciones VIN · New World');
   await expect(page.getByRole('heading', { name: 'Inspecciones VIN', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Volver a comprobar' })).toBeEnabled();
+  await page.locator('summary').click(); await expect(page.getByRole('button', { name: 'Volver a comprobar' })).toBeEnabled();
   const apiState = page.locator('dl > div').filter({ hasText: 'API' }).locator('dd');
   const databaseState = page.locator('dl > div').filter({ hasText: 'PostgreSQL' }).locator('dd');
   await expect(apiState).toHaveText('Disponible');
@@ -25,7 +25,7 @@ try {
           try { await route.fulfill({ status: 503, body: 'Unhealthy' }); } catch { /* The client already aborted. */ }
         }
       });
-      await page.reload();
+      await page.reload(); await page.locator('summary').click();
       // API must be visible before the readiness timeout, rather than waiting for both.
       await expect(apiState).toHaveText('Disponible');
       await expect(page.getByRole('button', { name: 'Volver a comprobar' })).toBeEnabled();

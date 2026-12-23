@@ -9,7 +9,7 @@ try {
   async function login(role) {
     const context = await browser.newContext({ viewport: { width: 1100, height: 1000 } }); const page = await context.newPage();
     expect((await page.request.get(origin + '/api/inspections')).status()).toBe(401);
-    await page.goto(origin); await page.getByRole('link', { name: 'Acceso de usuario' }).click(); const account = accounts.find(x => x.Role === role);
+    await page.goto(origin);  const account = accounts.find(x => x.Role === role);
     await page.getByLabel('Correo de sesión').fill(account.Email); await page.getByLabel('Contraseña de sesión').fill(account.Password); await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByText('Rol: ' + role, { exact: true })).toBeVisible(); return page;
   }
@@ -54,11 +54,11 @@ try {
   await supervisor.getByRole('region', { name: 'Historial de inspecciones' }).getByRole('button', { name: /Abrir detalle de/ }).first().click();
   await expect(supervisor.getByText('Estado: Pendiente · Versión: 1')).toBeVisible(); await supervisor.getByLabel('Motivo de decisión').fill('Revisión sintética abierta desde el historial.');
   const resolved = supervisor.waitForResponse(r => r.url().endsWith('/decision') && r.request().method() === 'POST');
-  await supervisor.getByRole('button', { name: 'Aprobar inspección' }).click(); expect((await resolved).status()).toBe(200);
-  await expect(supervisor.getByText('Estado: Aprobada · Versión: 2')).toBeVisible(); await expect(supervisor.getByRole('region', { name: 'Historial de inspecciones' }).getByRole('status')).toHaveText('4 inspecciones · Página 1 de 1');
+  await supervisor.getByRole('button', { name: 'Aprobar inspección' }).click(); await supervisor.getByRole('button', { name: 'Confirmar decisión', exact: true }).click(); expect((await resolved).status()).toBe(200);
+  await expect(supervisor.getByText('Estado: Aprobada · Versión: 2')).toBeVisible(); await supervisor.getByRole('button', { name: 'Ver historial de inspecciones' }).click(); await expect(supervisor.getByRole('region', { name: 'Historial de inspecciones' }).getByRole('status')).toHaveText('4 inspecciones · Página 1 de 1');
   await expect(supervisor.getByRole('region', { name: 'Historial de inspecciones' }).getByText(records[2].id, { exact: true })).toHaveCount(0);
-  if (evidence) await supervisor.getByRole('region', { name: 'Detalle de inspección' }).screenshot({ path: evidence + '/03-resolucion-desde-historial.png' });
-  await inspector.getByLabel('Buscar VIN').fill('I'); const invalid = await apply(inspector, 400); expect(invalid.errors.vin).toBeTruthy(); await expect(history.getByRole('alert')).toContainText('VIN:'); await expect(history.getByRole('listitem')).toHaveCount(0);
+  await supervisor.getByRole('button', { name: 'Abrir por ID', exact: true }).click(); if (evidence) await supervisor.getByRole('region', { name: 'Detalle de inspección' }).screenshot({ path: evidence + '/03-resolucion-desde-historial.png' });
+  await inspector.getByRole('button', { name: 'Ver historial de inspecciones' }).click(); await inspector.getByLabel('Buscar VIN').fill('I'); const invalid = await apply(inspector, 400); expect(invalid.errors.vin).toBeTruthy(); await expect(history.getByRole('alert')).toContainText('VIN:'); await expect(history.locator('tbody tr')).toHaveCount(0);
   await inspector.getByLabel('Buscar VIN').fill('YYYYYYYYYYYYYYYYY'); await apply(inspector); await expect(history.getByText('No se encontraron inspecciones con estos filtros.')).toBeVisible();
   console.log(JSON.stringify({ historySmoke: 'passed', syntheticRowsCreatedByAPI: 7, pageLengths: [first.items.length, second.items.length], uniqueRowsAcrossPages: 7, roles: ['Inspector', 'Supervisor'], filters: ['normalizedPartialVIN', 'state', 'UTCfromTo'], sort: 'oldest', anonymous: 401, invalidFilter: 400, emptyResult: true, inspectorDetailReadOnly: true, supervisorDecision: 200, pendingAfterDecision: 4, mobileOverflow: false }));
 } finally { await browser.close(); }

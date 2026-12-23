@@ -9,7 +9,7 @@ describe('server inspection history', () => {
   it('loads only the server page and sends next-page/filter/sort parameters, resetting page on apply', async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(response(page())).mockResolvedValueOnce(response(page(2))).mockResolvedValueOnce(response({ ...page(), pageSize: 50 })); vi.stubGlobal('fetch', fetcher);
     render(<InspectionList onSelect={vi.fn()} />);
-    await screen.findByText('41 inspecciones · Página 1 de 3'); expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    await screen.findByText('41 inspecciones · Página 1 de 3'); expect(screen.getAllByRole('row')).toHaveLength(2);
     expect(fetcher.mock.calls[0][1].credentials).toBe('same-origin');
     fireEvent.click(screen.getByRole('button', { name: 'Página siguiente' })); await screen.findByText('41 inspecciones · Página 2 de 3');
     expect(new URL(fetcher.mock.calls[1][0], 'http://local').searchParams.get('page')).toBe('2');
@@ -31,7 +31,7 @@ describe('server inspection history', () => {
   it('clears stale rows on errors, shows field messages and retries explicitly', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(page())).mockResolvedValueOnce(response({ title: 'Revisá filtros.', errors: { to: ['Hasta anterior a Desde.'] } }, 400)).mockResolvedValueOnce(response({ items: [], total: 0, page: 1, pageSize: 20, totalPages: 0 })));
     render(<InspectionList onSelect={vi.fn()} />); await screen.findByText('41 inspecciones · Página 1 de 3'); fireEvent.click(applied());
-    expect(await screen.findByRole('alert')).toHaveTextContent('Hasta: Hasta anterior a Desde.'); expect(screen.queryByRole('listitem')).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Hasta: Hasta anterior a Desde.'); expect(screen.queryByRole('table')).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Actualizar historial' }));
     await screen.findByText('No se encontraron inspecciones con estos filtros.'); expect(screen.queryByRole('alert')).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
   });
@@ -53,6 +53,6 @@ describe('server inspection history', () => {
     render(<InspectionList onSelect={vi.fn()} />); await screen.findByText('41 inspecciones · Página 1 de 3');
     fireEvent.change(screen.getByLabelText('Buscar VIN'), { target: { value: 'ZZZ' } }); fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' })); await waitFor(() => expect(applied()).toBeEnabled());
     expect(screen.getByLabelText('Buscar VIN')).toHaveValue(''); expect(new URL(fetcher.mock.calls[1][0], 'http://local').searchParams.has('vin')).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Actualizar historial' })); expect(await screen.findByRole('alert')).toHaveTextContent('La sesión terminó.'); expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar historial' })); expect(await screen.findByRole('alert')).toHaveTextContent('La sesión terminó.'); expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });

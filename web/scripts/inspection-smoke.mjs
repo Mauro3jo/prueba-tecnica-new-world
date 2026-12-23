@@ -11,17 +11,17 @@ try {
   async function login(role) {
     const context = await browser.newContext({ viewport: { width: 1100, height: 1000 } }); const page = await context.newPage();
     await page.route('https://vpic.nhtsa.dot.gov/**', route => route.abort());
-    await page.goto(origin); await page.getByRole('link', { name: 'Acceso de usuario' }).click();
+    await page.goto(origin);
     const account = credentials.find(c => c.Role === role);
     await page.getByLabel('Correo de sesión').fill(account.Email); await page.getByLabel('Contraseña de sesión').fill(account.Password);
     await page.getByRole('button', { name: 'Entrar' }).click(); await expect(page.getByText('Rol: ' + role, { exact: true })).toBeVisible(); return page;
   }
   async function open(page, id) {
-    await page.getByLabel('ID de inspección').fill(id); await page.getByRole('button', { name: 'Abrir / actualizar detalle' }).click();
+    await page.getByRole('button', { name: 'Abrir por ID', exact: true }).click(); await page.getByLabel('ID de inspección').fill(id); await page.getByRole('button', { name: 'Abrir / actualizar detalle' }).click();
     await expect(page.getByRole('region', { name: 'Detalle de inspección' })).toBeVisible();
   }
   const inspector = await login('Inspector');
-  await inspector.getByLabel('VIN de 17 caracteres').fill('1HGZZZAA8TZ000001');
+  await inspector.getByRole('button', { name: /^(Nueva inspección|Consultar referencia)$/ }).click(); await inspector.getByLabel('VIN de 17 caracteres').fill('1HGZZZAA8TZ000001');
   await inspector.getByLabel('Contexto documentado').selectOption('us-light-1980-2039');
   await inspector.getByRole('button', { name: 'Consultar VIN', exact: true }).click();
   await expect(inspector.getByRole('region', { name: 'Resultado VIN' })).toBeVisible();
@@ -48,11 +48,11 @@ try {
   await open(a, id); await open(b, id); await expect(a.getByText('Estado: Pendiente · Versión: 1')).toBeVisible(); await expect(b.getByText('Estado: Pendiente · Versión: 1')).toBeVisible();
   await a.getByLabel('Motivo de decisión').fill('Cotejo sintético revisado: se conserva constancia de la diferencia documental.');
   const approvedResponse = a.waitForResponse(r => r.url().endsWith('/decision') && r.request().method() === 'POST');
-  await a.getByRole('button', { name: 'Aprobar inspección' }).click(); expect((await approvedResponse).status()).toBe(200);
+  await a.getByRole('button', { name: 'Aprobar inspección' }).click(); await a.getByRole('button', { name: 'Confirmar decisión', exact: true }).click(); expect((await approvedResponse).status()).toBe(200);
   await expect(a.getByText('Estado: Aprobada · Versión: 2')).toBeVisible();
   await b.getByLabel('Motivo de decisión').fill('Decisión sintética sobre una versión anterior.');
   const conflictResponse = b.waitForResponse(r => r.url().endsWith('/decision') && r.request().method() === 'POST');
-  await b.getByRole('button', { name: 'Rechazar inspección' }).click(); const conflict = await conflictResponse; expect(conflict.status()).toBe(409); expect(conflict.headers()['content-type']).toContain('application/problem+json');
+  await b.getByRole('button', { name: 'Rechazar inspección' }).click(); await b.getByRole('button', { name: 'Confirmar decisión', exact: true }).click(); const conflict = await conflictResponse; expect(conflict.status()).toBe(409); expect(conflict.headers()['content-type']).toContain('application/problem+json');
   await expect(b.getByRole('alert')).toContainText('Conflicto de versión'); await expect(b.getByRole('button', { name: 'Aprobar inspección' })).toBeDisabled();
   if (evidence) await b.screenshot({ path: evidence + '/02-supervisor-conflicto.png', fullPage: true });
   await b.getByRole('button', { name: 'Abrir / actualizar detalle' }).click(); await expect(b.getByText('Estado: Aprobada · Versión: 2')).toBeVisible();

@@ -6,7 +6,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
   const origin = process.env.BASE_URL ?? 'http://localhost:8080';
   await page.goto(origin);
-  await page.getByRole('link', { name: 'Acceso de usuario' }).click();
+
   await expect(page.getByRole('button', { name: 'Entrar' })).toBeEnabled();
   if (!process.env.DEMO_CREDENTIALS_FILE) throw new Error('Set DEMO_CREDENTIALS_FILE to the private local generated credential file.');
   const credentials = JSON.parse(await readFile(process.env.DEMO_CREDENTIALS_FILE, 'utf8'));

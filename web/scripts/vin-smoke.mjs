@@ -10,7 +10,7 @@ try {
   // The report must remain usable without outbound vPIC requests.
   await page.route('https://vpic.nhtsa.dot.gov/**', route => route.abort());
   await page.goto(origin);
-  await page.getByRole('link', { name: 'Acceso de usuario' }).click();
+
   async function query(status = 200) {
     const response = page.waitForResponse(r => r.url().endsWith('/api/vin/decode') && r.request().method() === 'POST');
     await page.getByRole('button', { name: 'Consultar VIN', exact: true }).click();
@@ -23,7 +23,7 @@ try {
     await page.getByLabel('Contraseña de sesión').fill(password);
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByText('Rol: ' + role, { exact: true })).toBeVisible();
-    await page.getByLabel('VIN de 17 caracteres').fill('1HGZZZAA8TZ000001');
+    await page.getByRole('button', { name: /^(Nueva inspección|Consultar referencia)$/ }).click(); await page.getByLabel('VIN de 17 caracteres').fill('1HGZZZAA8TZ000001');
     await query();
     await expect(page.getByText(/Aplicabilidad desconocida/)).toBeVisible();
     await expect(page.getByText(/no verifica ensamblaje/)).toBeVisible();
@@ -32,15 +32,15 @@ try {
     await page.getByLabel('Contexto documentado').selectOption('us-light-1980-2039'); await query();
     await expect(page.getByText(/Año modelo: 2026/)).toBeVisible();
     await expect(page.getByText(/Coincide bajo el perfil US declarado/)).toBeVisible();
-    await page.getByLabel('VIN de 17 caracteres').fill('short'); await query(400);
+    await page.getByRole('button', { name: /^(Nueva inspección|Consultar referencia)$/ }).click(); await page.getByLabel('VIN de 17 caracteres').fill('short'); await query(400);
     await expect(page.getByRole('alert')).toContainText('17 caracteres');
-    await page.getByLabel('VIN de 17 caracteres').fill('ZZZAAAAA1AA000001');
+    await page.getByRole('button', { name: /^(Nueva inspección|Consultar referencia)$/ }).click(); await page.getByLabel('VIN de 17 caracteres').fill('ZZZAAAAA1AA000001');
     await page.getByLabel('Contexto documentado').selectOption('unspecified'); await query();
     await expect(page.getByText(/Sin referencia en el catálogo/)).toBeVisible();
     await page.getByLabel('Contexto documentado').selectOption('declared-not-required');
     await page.getByLabel('Fundamento de no exigencia').fill('Fundamento sintético para ejercicio de no exigencia.'); await query();
     await expect(page.getByText(/No exigido según declaración/)).toBeVisible();
-    await page.getByLabel('VIN de 17 caracteres').fill('1HGZZZAA0TZ000001');
+    await page.getByRole('button', { name: /^(Nueva inspección|Consultar referencia)$/ }).click(); await page.getByLabel('VIN de 17 caracteres').fill('1HGZZZAA0TZ000001');
     await page.getByLabel('Contexto documentado').selectOption('us-light-1980-2039'); await query();
     await expect(page.getByText(/No coincide: requiere cotejo/)).toBeVisible();
     await expect(page.getByText(/Un VIN con estructura válida no certifica autenticidad física/)).toBeVisible();

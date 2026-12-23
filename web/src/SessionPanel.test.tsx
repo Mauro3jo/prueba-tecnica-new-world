@@ -53,3 +53,20 @@ describe('minimal session', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });
+it('retains an in-memory draft across expiry for the same identity, and explicit logout discards it', async () => {
+  let signedIn = true;
+  const fetcher = vi.fn().mockImplementation(async (path: string) => {
+    if (path.endsWith('/me')) return response(signedIn ? 200 : 401, signedIn ? user : {});
+    if (path.endsWith('/csrf')) return response(200, { requestToken: crypto.randomUUID() });
+    if (path.endsWith('/login')) signedIn = true;
+    if (path.endsWith('/logout')) signedIn = false;
+    return response(204);
+  });
+  vi.stubGlobal('fetch', fetcher); render(<SessionPanel />); await screen.findByText('Rol: Inspector');
+  fireEvent.change(screen.getByLabelText('VIN de 17 caracteres'), { target: { value: 'SYNTHETIC-DRAFT' } });
+  fireEvent(window, new Event('session-expired')); expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+  fill(); fireEvent.click(screen.getByRole('button', { name: 'Entrar' })); await screen.findByText('Rol: Inspector'); expect(screen.getByLabelText('VIN de 17 caracteres')).toHaveValue('SYNTHETIC-DRAFT');
+  fireEvent.click(screen.getByRole('button', { name: 'Salir' })); await screen.findByRole('heading', { name: 'Iniciar sesión' });
+  fill(); fireEvent.click(screen.getByRole('button', { name: 'Entrar' })); await screen.findByText('Rol: Inspector'); expect(screen.getByLabelText('VIN de 17 caracteres')).toHaveValue('');
+  expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0);
+});
