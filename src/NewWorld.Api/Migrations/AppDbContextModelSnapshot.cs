@@ -217,6 +217,29 @@ namespace NewWorld.Api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("NewWorld.Api.Models.CreationAttempt", b =>
+                {
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Key")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InspectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("ActorId", "Key");
+
+                    b.HasIndex("InspectionId");
+
+                    b.ToTable("CreationAttempts");
+                });
+
             modelBuilder.Entity("NewWorld.Api.Models.DemoSeedRun", b =>
                 {
                     b.Property<string>("Id")
@@ -404,6 +427,21 @@ namespace NewWorld.Api.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NewWorld.Api.Models.CreationAttempt", b =>
+                {
+                    b.HasOne("NewWorld.Api.Data.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NewWorld.Api.Models.Inspection", null)
+                        .WithMany()
+                        .HasForeignKey("InspectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

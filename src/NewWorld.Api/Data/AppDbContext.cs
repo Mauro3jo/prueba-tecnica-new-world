@@ -9,10 +9,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Inspection> Inspections => Set<Inspection>();
     public DbSet<InspectionEvent> InspectionEvents => Set<InspectionEvent>();
+    public DbSet<CreationAttempt> CreationAttempts => Set<CreationAttempt>();
     public DbSet<DemoSeedRun> DemoSeedRuns => Set<DemoSeedRun>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<CreationAttempt>(entity =>
+        {
+            entity.HasKey(x => new { x.ActorId, x.Key });
+            entity.Property(x => x.PayloadHash).HasMaxLength(64).IsRequired();
+            entity.HasOne<AppUser>().WithMany().HasForeignKey(x => x.ActorId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Inspection>().WithMany().HasForeignKey(x => x.InspectionId).OnDelete(DeleteBehavior.Restrict);
+        });
         builder.Entity<DemoSeedRun>(entity => { entity.HasKey(x => x.Id); entity.Property(x => x.Id).HasMaxLength(96); });
         builder.Entity<Inspection>(entity =>
         {
