@@ -1,0 +1,22 @@
+{
+  "manualSmoke": "passed",
+  "observedAtUtc": "2026-12-24T05:17:00.872Z",
+  "sourceHead": "2a6ec8ee3dfc6ff3d39ce9e5eddc7ebb4f08d021",
+  "trackedSourceDirty": false,
+  "cleanSeed": {
+    "total": 6,
+    "pending": 4,
+    "approved": 1,
+    "rejected": 1
+  },
+  "createdId": "b3aface0-0d23-4d09-be97-2025a5f9b62c",
+  "inspectorDecision": 403,
+  "supervisorDecision": 200,
+  "staleDecision": 409,
+  "finalVersion": 2,
+  "finalEvents": 2,
+  "rejectionExercised": true,
+  "keyboardNavigation": true,
+  "mobileOverflow": false,
+  "noCredentialsInCaptures": true
+}
