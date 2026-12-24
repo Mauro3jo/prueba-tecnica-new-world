@@ -33,8 +33,8 @@ export default function App() {
   }, [attempt]);
   return <main>
     <p className="eyebrow">NEW WORLD</p>
-    <h1>Base técnica</h1>
-    <p className="intro">Conexión entre la interfaz, la API y PostgreSQL.</p>
+    <h1>Inspecciones VIN</h1>
+    <p className="intro">Consulta de referencia y revisión documentada. Un VIN válido no certifica autenticidad física.</p>
     <section aria-label="Estado de servicios" className="panel">
       <h2>Estado de servicios</h2>
       {loading && <p role="status">Comprobando conexión…</p>}

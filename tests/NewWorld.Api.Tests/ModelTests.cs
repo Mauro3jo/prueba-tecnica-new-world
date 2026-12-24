@@ -12,7 +12,7 @@ public sealed class ModelTests(PostgresFixture postgres)
         await using var db = postgres.NewContext();
         Assert.Contains("Npgsql", db.Database.ProviderName!);
         var applied = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
-        Assert.Equal(3, applied.Length);
+        Assert.Equal(4, applied.Length);
         Assert.Contains(applied, x => x.EndsWith("InitialIdentityAndInspection", StringComparison.Ordinal));
         Assert.False(db.Database.HasPendingModelChanges());
         await db.Database.MigrateAsync();

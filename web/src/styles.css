@@ -10,7 +10,7 @@ h2 { font-size: 1.15rem; margin-top: 0; }
 dl { margin: 20px 0; } dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #edf0ed; }
 dd { margin: 0; font-weight: 650; } .good { color: #246345; } .notice { color: #8b3b21; }
 button { background: #245443; color: white; border: 0; border-radius: 7px; padding: 12px 18px; font: inherit; cursor: pointer; }
-button:disabled { opacity: .55; cursor: wait; } button:focus-visible { outline: 3px solid #88b69a; outline-offset: 3px; }
+button:disabled { opacity: .55; cursor: not-allowed; } button:focus-visible { outline: 3px solid #88b69a; outline-offset: 3px; }
 .scope { font-size: .875rem; } @media (max-width: 500px) { main { margin-top: 40px; } .panel { padding: 20px; } }
 
 .session-panel form { display:grid; gap:16px; } .session-panel label { display:grid; gap:6px; } .session-panel input { width:100%; min-width:0; padding:10px; border:1px solid #abbeb2; border-radius:6px; font:inherit; }
@@ -29,3 +29,5 @@ fieldset { min-width: 0; }
 nav[aria-label="Páginas del historial"] { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .inspection-history select { font: inherit; min-height: 44px; width: 100%; padding: .5rem; border: 1px solid #789; border-radius: .3rem; background: white; color: inherit; box-sizing: border-box; }
+
+a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex="-1"]:focus-visible { outline: 3px solid #33664d; outline-offset: 3px; }

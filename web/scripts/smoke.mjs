@@ -4,8 +4,8 @@ const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXEC
 try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
   await page.goto(process.env.BASE_URL ?? 'http://localhost:8080');
-  await expect(page).toHaveTitle('New World · base técnica');
-  await expect(page.getByRole('heading', { name: 'Base técnica', exact: true })).toBeVisible();
+  await expect(page).toHaveTitle('Inspecciones VIN · New World');
+  await expect(page.getByRole('heading', { name: 'Inspecciones VIN', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Volver a comprobar' })).toBeEnabled();
   const apiState = page.locator('dl > div').filter({ hasText: 'API' }).locator('dd');
   const databaseState = page.locator('dl > div').filter({ hasText: 'PostgreSQL' }).locator('dd');

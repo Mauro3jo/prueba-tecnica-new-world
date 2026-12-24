@@ -200,6 +200,7 @@ public sealed class SessionTests(PostgresFixture postgres)
     }
     [Theory]
     [InlineData("Demo:SeedUsers")]
+    [InlineData("Demo:SeedInspections")]
     [InlineData("Database:ApplyMigrations")]
     public async Task Production_refuses_demo_startup_flags(string flag)
     {

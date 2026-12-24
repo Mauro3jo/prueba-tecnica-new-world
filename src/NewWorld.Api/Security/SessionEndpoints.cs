@@ -33,7 +33,7 @@ public static class SessionEndpoints
             if (!await ValidCsrf(context, csrf)) return CsrfError();
             await signIn.SignOutAsync(); return Results.NoContent();
         }).RequireAuthorization(SecuritySetup.Members);
-        // Read-only authorization probe; no inspection or decision flow exists in this stage.
+        // Read-only authorization probe; it never changes inspection data.
         session.MapGet("/supervisor-check", () => Results.Ok(new { allowed = true })).RequireAuthorization(SecuritySetup.Supervisor);
     }
     private static IResult InvalidCredentials() => Results.Problem(statusCode: 401, title: "Credenciales no válidas.");

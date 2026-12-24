@@ -9,9 +9,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Inspection> Inspections => Set<Inspection>();
     public DbSet<InspectionEvent> InspectionEvents => Set<InspectionEvent>();
+    public DbSet<DemoSeedRun> DemoSeedRuns => Set<DemoSeedRun>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<DemoSeedRun>(entity => { entity.HasKey(x => x.Id); entity.Property(x => x.Id).HasMaxLength(96); });
         builder.Entity<Inspection>(entity =>
         {
             entity.ToTable("Inspections", table =>

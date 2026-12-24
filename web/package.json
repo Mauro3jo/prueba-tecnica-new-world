@@ -12,7 +12,10 @@
     "test:session": "node scripts/session-smoke.mjs",
     "test:vin": "node scripts/vin-smoke.mjs",
     "test:inspection": "node scripts/inspection-smoke.mjs",
-    "test:history": "node scripts/history-smoke.mjs"
+    "test:history": "node scripts/history-smoke.mjs",
+    "test:manual": "node scripts/manual-smoke.mjs",
+    "test:demo-restart": "node scripts/demo-restart-smoke.mjs",
+    "test:db-recovery": "node scripts/db-recovery-smoke.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

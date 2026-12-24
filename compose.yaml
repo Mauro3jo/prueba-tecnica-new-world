@@ -21,6 +21,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Demo
       Database__ApplyMigrations: "true"
       Demo__SeedUsers: "true"
+      Demo__SeedInspections: "true"
       Demo__CredentialsFile: /var/lib/newworld-demo/accounts.json
       ConnectionStrings__Postgres: Host=postgres;Database=new_world;Username=demo;Password=demo-local-only
     volumes:

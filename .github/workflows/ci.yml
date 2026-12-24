@@ -62,11 +62,19 @@ jobs:
       - run: |
           umask 077
           docker compose exec -T api cat /var/lib/newworld-demo/accounts.json > "$RUNNER_TEMP/new-world-demo-credentials.json"
+          DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" SOURCE_HEAD="$GITHUB_SHA" MANUAL_CAPTURE_DIR="$RUNNER_TEMP/new-world-manual" npm run test:manual --prefix web
+          DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" DEMO_SNAPSHOT_FILE="$RUNNER_TEMP/new-world-domain-snapshot.json" DEMO_RESTART_PHASE=before npm run test:demo-restart --prefix web
+          docker compose restart api
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/health/ready; then break; fi
+            sleep 1
+          done
+          DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" DEMO_SNAPSHOT_FILE="$RUNNER_TEMP/new-world-domain-snapshot.json" DEMO_RESTART_PHASE=after npm run test:demo-restart --prefix web
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:session --prefix web
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:vin --prefix web
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:inspection --prefix web
           DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:history --prefix web
-      - run: rm -f "$RUNNER_TEMP/new-world-demo-credentials.json"
+      - run: rm -f "$RUNNER_TEMP/new-world-demo-credentials.json" "$RUNNER_TEMP/new-world-domain-snapshot.json"
         if: always()
       - run: |
           docker compose stop postgres
@@ -79,6 +87,11 @@ jobs:
             sleep 1
           done
           bash scripts/smoke.sh
+          umask 077
+          docker compose exec -T api cat /var/lib/newworld-demo/accounts.json > "$RUNNER_TEMP/new-world-demo-credentials.json"
+          DEMO_CREDENTIALS_FILE="$RUNNER_TEMP/new-world-demo-credentials.json" npm run test:db-recovery --prefix web
+      - run: rm -f "$RUNNER_TEMP/new-world-demo-credentials.json" "$RUNNER_TEMP/new-world-domain-snapshot.json"
+        if: always()
       - run: docker compose logs --no-color
         if: always()
       - run: docker compose down --volumes --remove-orphans
