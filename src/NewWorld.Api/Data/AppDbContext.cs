@@ -34,6 +34,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(x => x.Version).IsConcurrencyToken().HasDefaultValue(1L);
             entity.HasOne<AppUser>().WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(x => x.Vin);
+            entity.HasIndex(x => new { x.CreatedAt, x.Id });
             entity.HasIndex(x => new { x.State, x.CreatedAt, x.Id });
         });
         builder.Entity<InspectionEvent>(entity =>

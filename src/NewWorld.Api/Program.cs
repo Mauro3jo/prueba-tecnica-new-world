@@ -18,6 +18,7 @@ builder.Services.AddSingleton<WmiCatalog>();
 builder.Services.AddSingleton<VinDecoder>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<InspectionService>();
+builder.Services.AddScoped<InspectionListService>();
 var app = builder.Build();
 await DemoAccounts.InitializeAsync(app);
 app.UseExceptionHandler();
