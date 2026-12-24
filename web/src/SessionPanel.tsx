@@ -1,3 +1,4 @@
+import { InspectionById } from './InspectionForms';
 import VinQuery from './VinQuery';
 import { useEffect, useState, type FormEvent } from 'react';
 type Session = { id: string; email: string; roles: string[] };
@@ -18,6 +19,7 @@ async function write(path: string, body?: unknown) {
     body: body === undefined ? undefined : JSON.stringify(body) });
 }
 export default function SessionPanel() {
+  const [createdId, setCreatedId] = useState('');
   const [session, setSession] = useState<Session | null>(null);
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(true); const [error, setError] = useState('');
@@ -30,13 +32,13 @@ export default function SessionPanel() {
   }, []);
   async function login(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
-    try { await write('login', { email, password }); setPassword(''); setSession(await request<Session>('me')); }
+    try { await write('login', { email, password }); setPassword(''); setCreatedId(''); setSession(await request<Session>('me')); }
     catch (e) { setError(e instanceof RequestError ? e.message : 'No se pudo conectar con el servicio de sesión.'); }
     finally { setBusy(false); }
   }
   async function logout() {
     setBusy(true); setError('');
-    try { await write('logout'); setSession(null); setPassword(''); }
+    try { await write('logout'); setSession(null); setPassword(''); setCreatedId(''); }
     catch (e) { if (e instanceof RequestError && e.status === 401) setSession(null); else setError('No se pudo cerrar la sesión. Intentá otra vez.'); }
     finally { setBusy(false); }
   }
@@ -44,7 +46,7 @@ export default function SessionPanel() {
     <h2>{session ? 'Sesión iniciada' : 'Iniciar sesión'}</h2>
     {error && <p role="alert" className="notice">{error}</p>}
     {busy && <p role="status">Comprobando sesión…</p>}
-    {session ? <><p>{session.email}</p><p>Rol: {session.roles.join(', ')}</p><button disabled={busy} onClick={logout}>Salir</button><VinQuery /></> :
+    {session ? <><p>{session.email}</p><p>Rol: {session.roles.join(', ')}</p><button disabled={busy} onClick={logout}>Salir</button><VinQuery onCreated={session.roles.includes('Inspector') ? setCreatedId : undefined} /><InspectionById key={createdId} supervisor={session.roles.includes('Supervisor')} createdId={createdId} /></> :
       <form onSubmit={login}><label>Correo de sesión<input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Contraseña de sesión<input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
         <button disabled={busy}>Entrar</button></form>}

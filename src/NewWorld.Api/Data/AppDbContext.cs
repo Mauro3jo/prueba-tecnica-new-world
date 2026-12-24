@@ -18,10 +18,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             {
                 table.HasCheckConstraint("CK_Inspection_VinLength", "char_length(\"Vin\") = 17");
                 table.HasCheckConstraint("CK_Inspection_State", "\"State\" IN ('Pending', 'Approved', 'Rejected')");
+                table.HasCheckConstraint("CK_Inspection_DocumentYear", "\"DocumentYear\" IS NULL OR \"DocumentYear\" BETWEEN 1000 AND 9999");
                 table.HasCheckConstraint("CK_Inspection_Version", "\"Version\" > 0");
             });
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Vin).HasMaxLength(17).IsRequired();
+            entity.Property(x => x.DecodeProfile).HasMaxLength(40).HasDefaultValue("unspecified").IsRequired();
+            entity.Property(x => x.NonApplicabilityBasis).HasMaxLength(300).IsRequired();
+            entity.Property(x => x.DocumentManufacturer).HasMaxLength(160).IsRequired();
+            entity.Property(x => x.DocumentCountry).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.VinReportJson).HasColumnType("jsonb");
             entity.Property(x => x.State).HasConversion<string>().HasMaxLength(16).IsRequired();
             entity.Property(x => x.Observations).HasMaxLength(2000).IsRequired();
             entity.Property(x => x.Differences).HasMaxLength(2000).IsRequired();

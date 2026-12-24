@@ -16,3 +16,7 @@ button:disabled { opacity: .55; cursor: wait; } button:focus-visible { outline: 
 .session-panel form { display:grid; gap:16px; } .session-panel label { display:grid; gap:6px; } .session-panel input { width:100%; min-width:0; padding:10px; border:1px solid #abbeb2; border-radius:6px; font:inherit; }
 
 .vin-query { margin-top:24px; border-top:1px solid #d3dfd7; padding-top:20px; } .vin-query select { width:100%; min-width:0; padding:10px; font:inherit; } .vin-result { overflow-wrap:anywhere; } .vin-result ul { padding-left:20px; }
+
+textarea { font: inherit; width: 100%; min-height: 5rem; padding: .6rem; border: 1px solid #789; border-radius: .3rem; box-sizing: border-box; }
+code { overflow-wrap: anywhere; }
+fieldset { margin-top: 1rem; border: 1px solid #789; }

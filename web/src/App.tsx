@@ -46,6 +46,6 @@ export default function App() {
       <button disabled={loading} onClick={() => setAttempt(value => value + 1)}>Volver a comprobar</button>
     </section>
     {sessionVisible ? <SessionPanel /> : <a href="#session" onClick={event => { event.preventDefault(); setSessionVisible(true); }}>Acceso de usuario</a>}
-    <p className="scope">Preparación del entorno. Los modelos y la sesión están preparados; el flujo de inspecciones se incorporará después.</p>
+    <p className="scope">Consulta VIN, registro de inspecciones y revisión por Supervisor. Conservá el ID para volver al detalle. La validación VIN no certifica autenticidad física.</p>
   </main>;
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using NewWorld.Api;
 using NewWorld.Api.Security;
 using NewWorld.Api.Vin;
+using NewWorld.Api.Inspections;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHealthChecks().AddCheck<DatabaseReadiness>("database", tags: ["ready"]);
@@ -15,6 +16,8 @@ builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(opt
 builder.AddSessionSecurity();
 builder.Services.AddSingleton<WmiCatalog>();
 builder.Services.AddSingleton<VinDecoder>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<InspectionService>();
 var app = builder.Build();
 await DemoAccounts.InitializeAsync(app);
 app.UseExceptionHandler();
@@ -28,13 +31,14 @@ app.UseStatusCodePages(async context =>
 });
 app.Use(async (context, next) =>
 {
-    if ((context.Request.Path.StartsWithSegments("/api/session") || context.Request.Path.StartsWithSegments("/api/vin"))) context.Response.Headers.CacheControl = "no-store";
+    if ((context.Request.Path.StartsWithSegments("/api/session") || context.Request.Path.StartsWithSegments("/api/vin") || context.Request.Path.StartsWithSegments("/api/inspections"))) context.Response.Headers.CacheControl = "no-store";
     await next(context);
 });
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapSession();
 app.MapVinQuery();
+app.MapInspectionWorkflow();
 app.MapGet("/api/status", () => new { name = "New World API", status = "ok" });
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions

@@ -1,3 +1,4 @@
+import { CreateInspectionForm } from './InspectionForms';
 import { useState, type FormEvent } from 'react';
 import { decodeVin, VinRequestError, type VinReport } from './vin-client';
 const profiles = {
@@ -8,7 +9,7 @@ const profiles = {
 };
 const fieldLabel: Record<string, string> = { vin: 'VIN', profile: 'Contexto', nonApplicabilityBasis: 'Fundamento', csrf: 'Sesión', body: 'Solicitud' };
 const digitLabel: Record<string, string> = { UnknownApplicability: 'Aplicabilidad desconocida; no evaluado', NotRequiredDeclared: 'No exigido según declaración; no evaluado', Matches: 'Coincide bajo el perfil US declarado', Mismatch: 'No coincide: requiere cotejo' };
-export default function VinQuery() {
+export default function VinQuery({ onCreated }: { onCreated?: (id: string) => void }) {
   const [vin, setVin] = useState(''); const [profile, setProfile] = useState('unspecified'); const [basis, setBasis] = useState('');
   const [report, setReport] = useState<VinReport | null>(null); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [fields, setFields] = useState<Record<string, string[]>>({});
   async function submit(event: FormEvent) {
@@ -39,6 +40,7 @@ export default function VinQuery() {
       {report.checkDigit.basis && <p>Fundamento declarado: {report.checkDigit.basis}</p>}
       <ul>{report.findings.map(f => <li key={f.code}>{f.message}</li>)}</ul>
       <p className="notice"><strong>{report.authenticityNotice}</strong></p>
+      {onCreated && <CreateInspectionForm key={JSON.stringify([report.vin, report.profile, basis])} input={{ vin: report.vin, profile: report.profile, nonApplicabilityBasis: report.checkDigit.basis ?? undefined }} onCreated={onCreated} />}
     </section>}
   </section>;
 }
