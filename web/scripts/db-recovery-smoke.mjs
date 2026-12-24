@@ -5,7 +5,7 @@ const accounts = JSON.parse(await readFile(process.env.DEMO_CREDENTIALS_FILE, 'u
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE_PATH || undefined, args: process.env.BROWSER_NO_SANDBOX === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : [] });
 try {
   for (const account of accounts) {
-    const page = await browser.newPage(); await page.goto(process.env.BASE_URL ?? 'http://localhost:8080'); await page.getByRole('link', { name: 'Acceso de usuario' }).click();
+    const page = await browser.newPage(); await page.goto(process.env.BASE_URL ?? 'http://localhost:8080');
     await expect(page.getByRole('button', { name: 'Entrar' })).toBeEnabled(); const attempts = [];
     async function enter() {
       await page.getByLabel('Correo de sesión').fill(account.Email); await page.getByLabel('Contraseña de sesión').fill(account.Password);
@@ -21,7 +21,7 @@ try {
     }
     expect(result.status()).toBe(204); await expect(page.getByText('Rol: ' + account.Role, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Ver historial de inspecciones' }).click(); await expect(page.getByRole('button', { name: 'Aplicar filtros' })).toBeEnabled();
-    expect(await page.getByRole('region', { name: 'Historial de inspecciones' }).getByRole('listitem').count()).toBeGreaterThan(0);
+    expect(await page.getByRole('region', { name: 'Historial de inspecciones' }).locator('tbody tr').count()).toBeGreaterThan(0);
     console.log(JSON.stringify({ recoveryRole: account.Role, loginStatuses: attempts, historyRecovered: true, automaticMutationRetries: false }));
   }
 } finally { await browser.close(); }

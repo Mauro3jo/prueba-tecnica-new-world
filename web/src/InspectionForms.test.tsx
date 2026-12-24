@@ -66,6 +66,7 @@ describe('inspection workflow UI', () => {
     render(<InspectionById supervisor createdId={id} />); open(); await screen.findByRole('region', { name: 'Detalle de inspección' });
     fireEvent.change(screen.getByLabelText('Motivo de decisión'), { target: { value: 'Cotejo sintético completado.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aprobar inspección' }));
+    expect(fetcher).toHaveBeenCalledTimes(1); fireEvent.click(screen.getByRole('button', { name: 'Volver sin resolver' })); expect(fetcher).toHaveBeenCalledTimes(1); fireEvent.click(screen.getByRole('button', { name: 'Aprobar inspección' })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar decisión' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Conflicto de versión');
     expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({ version: 1, decision: 'approve', reason: 'Cotejo sintético completado.' });
     expect(screen.getByRole('button', { name: 'Rechazar inspección' })).toBeDisabled(); expect(fetcher).toHaveBeenCalledTimes(3);
@@ -75,8 +76,21 @@ describe('inspection workflow UI', () => {
     const fetcher = vi.fn().mockResolvedValueOnce(response(detail)).mockResolvedValueOnce(response({ requestToken: crypto.randomUUID() }))
       .mockResolvedValueOnce(response({ id, state: 'Rejected', version: 2 })).mockResolvedValueOnce(response({ ...detail, state: 'Rejected', version: 2, events: [...detail.events, { ...detail.events[0], id: 'decision-synthetic', kind: 'Rejected', note: 'Falta cotejo documental.', actorEmail: 'supervisor@demo.invalid' }] })); vi.stubGlobal('fetch', fetcher);
     render(<InspectionById supervisor createdId={id} />); open(); await screen.findByRole('region', { name: 'Detalle de inspección' });
-    fireEvent.change(screen.getByLabelText('Motivo de decisión'), { target: { value: 'Falta cotejo documental.' } }); fireEvent.click(screen.getByRole('button', { name: 'Rechazar inspección' }));
+    fireEvent.change(screen.getByLabelText('Motivo de decisión'), { target: { value: 'Falta cotejo documental.' } }); fireEvent.click(screen.getByRole('button', { name: 'Rechazar inspección' })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar decisión' }));
     await screen.findByText('Estado: Rechazada · Versión: 2'); expect(screen.getByText(/Rechazo: Falta cotejo documental/)).toBeVisible();
     expect(screen.queryByLabelText('Motivo de decisión')).not.toBeInTheDocument();
+  });
+});
+describe('creation intent', () => {
+  it('reuses the same per-attempt key after a lost reply, but gives edited payload a new key', async () => {
+    const fetcher = vi.fn().mockImplementation(async (path: string, _init?: RequestInit) => path.endsWith('/csrf') ? response({ requestToken: crypto.randomUUID() }) : response({ title: 'No confirmado.' }, 503));
+    vi.stubGlobal('fetch', fetcher); render(<CreateInspectionForm input={{ vin: detail.vin, profile: 'unspecified' }} onCreated={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Observaciones'), { target: { value: 'Borrador sintético.' } }); fireEvent.change(screen.getByLabelText('Diferencias o ausencia explícita'), { target: { value: 'Sin diferencias declaradas.' } });
+    const save = () => fireEvent.click(screen.getByRole('button', { name: 'Guardar inspección pendiente' }));
+    save(); await screen.findByRole('alert'); await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar inspección pendiente' })).toBeEnabled());
+    const key = (fetcher.mock.calls[1][1]!.headers as Record<string,string>)['Idempotency-Key']; expect(key).toMatch(/^[a-f0-9-]{36}$/);
+    save(); await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(4)); expect((fetcher.mock.calls[3][1]!.headers as Record<string,string>)['Idempotency-Key']).toBe(key);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar inspección pendiente' })).toBeEnabled());
+    fireEvent.change(screen.getByLabelText('Observaciones'), { target: { value: 'Borrador editado.' } }); save(); await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(6)); expect((fetcher.mock.calls[5][1]!.headers as Record<string,string>)['Idempotency-Key']).not.toBe(key);
   });
 });

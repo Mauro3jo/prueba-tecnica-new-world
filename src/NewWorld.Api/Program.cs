@@ -32,11 +32,18 @@ app.UseStatusCodePages(async context =>
 });
 app.Use(async (context, next) =>
 {
-    if ((context.Request.Path.StartsWithSegments("/api/session") || context.Request.Path.StartsWithSegments("/api/vin") || context.Request.Path.StartsWithSegments("/api/inspections"))) context.Response.Headers.CacheControl = "no-store";
+    if ((context.Request.Path == "/api/openapi.json" || context.Request.Path.StartsWithSegments("/api/session") || context.Request.Path.StartsWithSegments("/api/vin") || context.Request.Path.StartsWithSegments("/api/inspections"))) context.Response.Headers.CacheControl = "no-store";
     await next(context);
 });
 app.UseAuthentication();
 app.UseAuthorization();
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Demo"))
+    app.MapGet("/api/openapi.json", () =>
+    {
+        using var resource = typeof(Program).Assembly.GetManifestResourceStream("newworld.openapi.json")!;
+        using var reader = new StreamReader(resource);
+        return Results.Text(reader.ReadToEnd(), "application/json");
+    }).RequireAuthorization(SecuritySetup.Supervisor);
 app.MapSession();
 app.MapVinQuery();
 app.MapInspectionWorkflow();

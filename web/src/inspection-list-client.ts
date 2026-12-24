@@ -1,3 +1,4 @@
+import { readApi } from './http-response';
 import { InspectionError } from './inspection-client';
 export type ListQuery = { vin: string; state: string; from: string; to: string; sort: string; page: number; pageSize: number };
 export type ListItem = { id: string; vin: string; state: string; createdAt: string; createdByEmail: string; documentYear: number | null; version: number };
@@ -11,8 +12,6 @@ export async function listInspections(query: ListQuery, signal?: AbortSignal): P
   const timer = window.setTimeout(abort, 5000);
   try {
     const response = await fetch('/api/inspections?' + parameters, { credentials: 'same-origin', signal: controller.signal });
-    const body = await response.json();
-    if (!response.ok) throw new InspectionError(response.status, body.errors, body.title);
-    return body as InspectionPage;
+    return readApi<InspectionPage>(response, (status, errors, message) => new InspectionError(status, errors, message));
   } finally { window.clearTimeout(timer); signal?.removeEventListener('abort', abort); }
 }

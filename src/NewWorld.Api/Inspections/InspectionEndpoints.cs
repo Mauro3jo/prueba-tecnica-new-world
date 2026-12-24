@@ -34,8 +34,20 @@ public static class InspectionEndpoints
         if (string.IsNullOrWhiteSpace(input.Differences) || input.Differences.Trim().Length > 2000)
             errors["differences"] = ["Describí diferencias o su ausencia explícita, hasta 2000 caracteres."];
         if (errors.Count > 0) return Results.ValidationProblem(errors, title: "Revisá los datos de la inspección.");
-        var result = await service.CreateAsync(input, decoded.Report!, actor, token);
-        return Results.Created($"/api/inspections/{result.Id}", result);
+        Guid? requestKey = null;
+        if (context.Request.Headers.TryGetValue("Idempotency-Key", out var header))
+        {
+            if (header.Count != 1 || !Guid.TryParseExact(header.ToString(), "D", out var key) || key == Guid.Empty)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["idempotencyKey"] = ["Usá un UUID no vacío por intento de alta."] });
+            requestKey = key;
+        }
+        try
+        {
+            var result = await service.CreateAsync(input, decoded.Report!, actor, token, requestKey);
+            return Results.Created($"/api/inspections/{result.Id}", result);
+        }
+        catch (IdempotencyConflictException)
+        { return Results.Problem(statusCode: 409, title: "El intento de alta ya se usó con otros datos.", detail: "Conservá la clave para repetir el mismo envío; usá una nueva para una inspección distinta."); }
     }
     private static async Task<IResult> DetailAsync(string id, InspectionService service, CancellationToken token)
     {

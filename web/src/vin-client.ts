@@ -1,3 +1,4 @@
+import { readApi } from './http-response';
 export type VinInput = { vin: string; profile: string; nonApplicabilityBasis?: string };
 export type VinReport = {
   vin: string; wasNormalized: boolean; structureValid: boolean; profile: string;
@@ -13,9 +14,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController(); const timeout = window.setTimeout(() => controller.abort(), 5000);
   try {
     const response = await fetch(path, { ...init, credentials: 'same-origin', signal: controller.signal });
-    const body = await response.json();
-    if (!response.ok) throw new VinRequestError(response.status, body.errors, body.title);
-    return body as T;
+    return readApi<T>(response, (status, errors, message) => new VinRequestError(status, errors, message));
   } finally { window.clearTimeout(timeout); }
 }
 export async function decodeVin(input: VinInput): Promise<VinReport> {

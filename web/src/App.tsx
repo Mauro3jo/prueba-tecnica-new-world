@@ -5,7 +5,6 @@ type Availability = 'checking' | 'available' | 'unavailable';
 const label = (value: Availability) => value === 'checking' ? 'Comprobando…' : value === 'available' ? 'Disponible' : 'No disponible';
 export default function App() {
   const [attempt, setAttempt] = useState(0);
-  const [sessionVisible, setSessionVisible] = useState(false);
   const [api, setApi] = useState<Availability>('checking');
   const [database, setDatabase] = useState<Availability>('checking');
   const loading = api === 'checking' || database === 'checking';
@@ -35,7 +34,8 @@ export default function App() {
     <p className="eyebrow">NEW WORLD</p>
     <h1>Inspecciones VIN</h1>
     <p className="intro">Consulta de referencia y revisión documentada. Un VIN válido no certifica autenticidad física.</p>
-    <section aria-label="Estado de servicios" className="panel">
+    <SessionPanel />
+    <details className="technical"><summary>Estado de servicios</summary><section aria-label="Estado de servicios" className="panel">
       <h2>Estado de servicios</h2>
       {loading && <p role="status">Comprobando conexión…</p>}
       {api === 'unavailable' && <p role="alert" className="notice">No se pudo comprobar la API. Revisá el servicio y volvé a intentar.</p>}
@@ -44,8 +44,7 @@ export default function App() {
         <div><dt>PostgreSQL</dt><dd className={database === 'available' ? 'good' : database === 'unavailable' ? 'notice' : ''}>{label(database)}</dd></div>
       </dl>
       <button disabled={loading} onClick={() => setAttempt(value => value + 1)}>Volver a comprobar</button>
-    </section>
-    {sessionVisible ? <SessionPanel /> : <a href="#session" onClick={event => { event.preventDefault(); setSessionVisible(true); }}>Acceso de usuario</a>}
+    </section></details>
     <p className="scope">Consulta VIN, registro de inspecciones y revisión por Supervisor. Conservá el ID para volver al detalle. La validación VIN no certifica autenticidad física.</p>
   </main>;
 }

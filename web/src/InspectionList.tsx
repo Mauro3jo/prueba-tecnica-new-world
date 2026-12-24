@@ -3,8 +3,8 @@ import { InspectionError } from './inspection-client';
 import { defaultListQuery, listInspections, type InspectionPage, type ListQuery } from './inspection-list-client';
 const states: Record<string, string> = { Pending: 'Pendiente', Approved: 'Aprobada', Rejected: 'Rechazada' };
 const fields: Record<string, string> = { vin: 'VIN', state: 'Estado', from: 'Desde', to: 'Hasta', sort: 'Orden', page: 'Página', pageSize: 'Tamaño de página', query: 'Filtros' };
-export default function InspectionList({ onSelect, refreshKey = 0 }: { onSelect: (id: string) => void; refreshKey?: number }) {
-  const [draft, setDraft] = useState<ListQuery>({ ...defaultListQuery }); const [query, setQuery] = useState<ListQuery>({ ...defaultListQuery });
+export default function InspectionList({ onSelect, refreshKey = 0, initialState = '' }: { onSelect: (id: string) => void; refreshKey?: number; initialState?: string }) {
+  const [draft, setDraft] = useState<ListQuery>({ ...defaultListQuery, state: initialState }); const [query, setQuery] = useState<ListQuery>({ ...defaultListQuery, state: initialState });
   const [result, setResult] = useState<InspectionPage | null>(null); const [busy, setBusy] = useState(true); const [error, setError] = useState(''); const [reload, setReload] = useState(0);
   useEffect(() => {
     const controller = new AbortController(); let active = true;
@@ -36,12 +36,12 @@ export default function InspectionList({ onSelect, refreshKey = 0 }: { onSelect:
     <button disabled={busy} onClick={() => setReload(value => value + 1)}>Actualizar historial</button>
     {busy && <p role="status">Cargando historial…</p>}{error && <p role="alert">{error}</p>}
     {result && <><p role="status">{result.total} inspecciones · Página {result.page} de {Math.max(1, result.totalPages)}</p>
-      {result.items.length === 0 ? <p>No se encontraron inspecciones con estos filtros.</p> : <ul className="inspection-list">{result.items.map(item => <li key={item.id}><article>
-        <h4>{item.vin}</h4><p>Estado: {states[item.state] ?? item.state}</p><p>Registró: {item.createdByEmail}</p>
-        <p>Registro: <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString('es-AR', { timeZone: 'UTC', hourCycle: 'h23' })} UTC</time></p>
-        <p>Año documental: {item.documentYear ?? 'Sin informar'} · Versión: {item.version}</p><p>ID: <code>{item.id}</code></p>
-        <button aria-label={`Abrir detalle de ${item.vin}, ID ${item.id}`} onClick={() => onSelect(item.id)}>Abrir detalle</button>
-      </article></li>)}</ul>}
+      {result.items.length === 0 ? <p>No se encontraron inspecciones con estos filtros.</p> : <table className="inspection-table"><caption>Inspecciones encontradas</caption><thead><tr><th scope="col">VIN / ID</th><th scope="col">Estado</th><th scope="col">Registró / fecha UTC</th><th scope="col">Documento</th><th scope="col">Acción</th></tr></thead><tbody>{result.items.map(item => <tr key={item.id}>
+        <th scope="row"><strong>{item.vin}</strong><small>ID: {item.id}</small></th><td data-label="Estado"><span className={'tag ' + item.state}>{states[item.state] ?? item.state}</span></td>
+        <td data-label="Registro">{item.createdByEmail}<small><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString('es-AR', { timeZone: 'UTC', hourCycle: 'h23' })} UTC</time></small></td>
+        <td data-label="Documento">Año: {item.documentYear ?? 'Sin informar'}<small>Versión: {item.version}</small></td>
+        <td><button aria-label={`Abrir detalle de ${item.vin}, ID ${item.id}`} onClick={() => onSelect(item.id)}>Abrir detalle</button></td>
+      </tr>)}</tbody></table>}
     </>}
     <nav aria-label="Páginas del historial"><button disabled={busy || !result || result.page <= 1} onClick={() => setQuery({ ...query, page: query.page - 1 })}>Página anterior</button><button disabled={busy || !result || result.page >= result.totalPages} onClick={() => setQuery({ ...query, page: query.page + 1 })}>Página siguiente</button></nav>
   </section>;

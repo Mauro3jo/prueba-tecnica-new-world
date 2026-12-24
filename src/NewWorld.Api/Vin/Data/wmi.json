@@ -1,10 +1,66 @@
 [
   {
+    "identifier": "1FA",
+    "manufacturer": "FORD MOTOR COMPANY",
+    "reportedCountry": "UNITED STATES (USA)",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/ford?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "1G1",
+    "manufacturer": "GENERAL MOTORS LLC",
+    "reportedCountry": "UNITED STATES (USA)",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/general%20motors?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
     "identifier": "1HG",
     "manufacturer": "AMERICAN HONDA MOTOR CO., INC.",
     "reportedCountry": "UNITED STATES (USA)",
     "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/honda?format=json",
     "retrievedOn": "2026-12-22"
+  },
+  {
+    "identifier": "3G1",
+    "manufacturer": "GENERAL MOTORS LLC",
+    "reportedCountry": "MEXICO",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/general%20motors?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "3N1",
+    "manufacturer": "NISSAN MEXICANA, S.A. DE C.V.",
+    "reportedCountry": "MEXICO",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/nissan?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "3VW",
+    "manufacturer": "VOLKSWAGEN DE MEXICO SA DE CV",
+    "reportedCountry": "MEXICO",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/volkswagen?format=json",
+    "retrievedOn": "2026-12-22"
+  },
+  {
+    "identifier": "4T1",
+    "manufacturer": "TOYOTA MOTOR MANUFACTURING, KENTUCKY, INC.",
+    "reportedCountry": "UNITED STATES (USA)",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/toyota?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "9BF",
+    "manufacturer": "FORD MOTOR COMPANY BRASIL LTDA.",
+    "reportedCountry": "BRAZIL",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/ford?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "JN1",
+    "manufacturer": "NISSAN MOTOR COMPANY, LTD",
+    "reportedCountry": "JAPAN",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/nissan?format=json",
+    "retrievedOn": "2026-12-23"
   },
   {
     "identifier": "JTD",
@@ -14,16 +70,51 @@
     "retrievedOn": "2026-12-22"
   },
   {
+    "identifier": "KM8",
+    "manufacturer": "HYUNDAI MOTOR CO",
+    "reportedCountry": "SOUTH KOREA",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/hyundai?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "KMH",
+    "manufacturer": "HYUNDAI MOTOR CO",
+    "reportedCountry": "SOUTH KOREA",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/hyundai?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "VF1",
+    "manufacturer": "RENAULT GROUP",
+    "reportedCountry": "FRANCE",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/renault?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "WBA",
+    "manufacturer": "BMW AG",
+    "reportedCountry": "GERMANY",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/bmw?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "WDB",
+    "manufacturer": "MERCEDES-BENZ CARS",
+    "reportedCountry": "GERMANY",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/mercedes?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
+    "identifier": "WF0",
+    "manufacturer": "FORD WERKE AG",
+    "reportedCountry": "GERMANY",
+    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/ford?format=json",
+    "retrievedOn": "2026-12-23"
+  },
+  {
     "identifier": "WVW",
     "manufacturer": "VOLKSWAGEN AG",
     "reportedCountry": "GERMANY",
-    "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/volkswagen?format=json",
-    "retrievedOn": "2026-12-22"
-  },
-  {
-    "identifier": "3VW",
-    "manufacturer": "VOLKSWAGEN DE MEXICO SA DE CV",
-    "reportedCountry": "MEXICO",
     "sourceUrl": "https://vpic.nhtsa.dot.gov/api/vehicles/GetWMIsForManufacturer/volkswagen?format=json",
     "retrievedOn": "2026-12-22"
   }
