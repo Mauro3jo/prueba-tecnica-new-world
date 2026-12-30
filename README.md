@@ -2,6 +2,10 @@
 
 Un VIN válido puede corresponder a un vehículo adulterado o duplicado. El sistema permite registrar el cotejo de sus referencias con documentación y observaciones, y conservar la decisión posterior del supervisor. No certifica autenticidad física.
 
+## Demo de evaluación
+
+[Abrir la demostración en línea](https://demo-prueba6.online). Contiene únicamente datos sintéticos y el acceso está protegido. Las credenciales para la evaluación se facilitan por un canal privado.
+
 ## Inicio rápido
 
 Requisitos: Docker Engine/Desktop con Compose v2.
@@ -73,3 +77,5 @@ Las pruebas de integración usan PostgreSQL 17 descartable, no SQLite ni InMemor
 ## Uso de IA
 
 Usé Codex como apoyo para implementar mejoras, revisar el código, ejecutar pruebas y preparar la documentación.
+
+Por ejemplo, durante la revisión descartamos la propuesta de agregar una caché separada al decodificador VIN: el catálogo de referencia ya mantenía un índice singleton con búsqueda O(1), por lo que sumar otra caché introducía complejidad innecesaria.
