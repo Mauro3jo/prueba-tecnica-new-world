@@ -4,7 +4,18 @@ Un VIN válido puede corresponder a un vehículo adulterado o duplicado. El sist
 
 ## Demo de evaluación
 
-[Abrir la demostración en línea](https://demo-prueba6.online). Contiene únicamente datos sintéticos y el acceso está protegido. Las credenciales para la evaluación se facilitan por un canal privado.
+[Abrir la demostración en línea](https://demo-prueba6.online). Contiene únicamente datos sintéticos. Para probar ambos perfiles desde el navegador:
+
+1. Abrir la demo. En el cuadro de acceso inicial, utilizar el usuario y contraseña de revisión de la primera fila.
+2. En la aplicación, iniciar sesión como Inspector o Supervisor con la cuenta correspondiente.
+
+| Acceso | Usuario o correo | Contraseña |
+| --- | --- | --- |
+| Acceso inicial (HTTP) | `reviewer` | `KIK-Z-H0iSv1EqyNb2ttAuwFZKMf2GJp` |
+| Inspector | `inspector@demo.invalid` | `1FF64A60646B01DD290D03C2F67C95694BA19A568BFD71CAE92B3F5CE5C21631aA1!` |
+| Supervisor | `supervisor@demo.invalid` | `1787A230418ACC18EADF91D3E63B1FACC933AF5A8CD3B57F56D6FD3F53302DB8aA1!` |
+
+Son credenciales exclusivas de esta demostración desechable, no de producción ni del VPS. No introducir datos reales. Inspector puede registrar inspecciones; Supervisor puede revisarlas. Cerrar sesión al cambiar de perfil. Los registros de prueba son compartidos entre evaluadores. Consultar el [manual de uso](MANUAL.md) para conocer el flujo.
 
 ## Inicio rápido
 
